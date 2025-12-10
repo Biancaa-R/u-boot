@@ -21,6 +21,10 @@ VENDOR :=
 
 ARCH := $(CONFIG_SYS_ARCH:"%"=%)
 CPU := $(CONFIG_SYS_CPU:"%"=%)
+LDFLAGS-u-boot += -lgcc -lgcc_eh
+LDFLAGS += -lgcc
+
+
 ifdef CONFIG_XPL_BUILD
 ifdef CONFIG_ARCH_TEGRA
 CPU := arm720t

@@ -17,6 +17,20 @@ PHONY := _all
 _all:
 
 # Determine target architecture for the sandbox
+LDFLAGS-u-boot += -lgcc -lgcc_eh
+KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
+LDFLAGS += -lgcc
+CROSS_COMPILE= riscv64-unknown-elf-
+CFLAGS += -march=rv64imac -mabi=lp64
+
+#riscv64-unknown-elf-
+LD = $(CROSS_COMPILE)ld
+DTB=$(srctree)/board/mindgrove/secure_iot/secure_iot.dtb
+
+
+KBUILD_CFLAGS += $(CPU_RISCV64_FLAGS)
+KBUILD_AFLAGS += $(CPU_RISCV64_FLAGS)
+
 include include/host_arch.h
 ifeq ("", "$(CROSS_COMPILE)")
   MK_ARCH="${shell uname -m}"
@@ -2033,7 +2047,7 @@ ifeq ($(CONFIG_KALLSYMS),y)
 endif
 
 ifeq ($(CONFIG_RISCV),y)
-	@tools/prelink-riscv $@
+# 	@tools/prelink-riscv $@
 endif
 
 quiet_cmd_sym ?= SYM     $@

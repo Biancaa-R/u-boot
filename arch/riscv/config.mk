@@ -9,6 +9,15 @@
 # Copyright (C) 2017 Andes Technology Corporation
 # Rick Chen, Andes Technology Corporation <rick@andestech.com>
 #
+# Determine target architecture for the sandbox
+LDFLAGS-u-boot += -lgcc -lgcc_eh
+KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
+CROSS_COMPILE= riscv64-unknown-elf-
+#riscv64-unknown-elf-
+LD = $(CROSS_COMPILE)ld
+LDFLAGS += -lgcc
+KBUILD_CFLAGS += $(CPU_RISCV64_FLAGS)
+KBUILD_AFLAGS += $(CPU_RISCV64_FLAGS)
 
 ifdef CONFIG_SYS_BIG_ENDIAN
 small-endian		:= b
@@ -37,7 +46,7 @@ endif
 
 PLATFORM_CPPFLAGS	+= -ffixed-x3 -fpic
 PLATFORM_RELFLAGS	+= -fno-common -ffunction-sections -fdata-sections
-LDFLAGS_u-boot		+= --gc-sections -static -pie
+LDFLAGS_u-boot		+= --gc-sections -static
 
 EFI_CRT0		:= crt0_riscv_efi.o
 EFI_RELOC		:= reloc_riscv_efi.o

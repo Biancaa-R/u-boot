@@ -196,7 +196,7 @@ source "board/Seagate/goflexhome/Kconfig"
 source "board/Seagate/nas220/Kconfig"
 source "board/zyxel/nsa310s/Kconfig"
 source "board/zyxel/nsa325/Kconfig"
-source "board/alliedtelesis/SBx81LIFKW/Kconfig"
-source "board/alliedtelesis/SBx81LIFXCAT/Kconfig"
+#source "board/alliedtelesis/SBx81LIFKW/Kconfig"
+#source "board/alliedtelesis/SBx81LIFXCAT/Kconfig"
 
 endif

@@ -55,8 +55,19 @@ endif
 PLATFORM_CPPFLAGS	+= $(ARCH_FLAGS)
 CFLAGS_EFI		+= $(ARCH_FLAGS)
 
-head-y := arch/riscv/cpu/start.o
+#head-y := arch/riscv/cpu/start.o
 
 libs-y += arch/riscv/cpu/
-libs-y += arch/riscv/cpu/$(CPU)/
+#libs-y += arch/riscv/cpu/$(CPU)/
 libs-y += arch/riscv/lib/
+KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
+CFLAGS += -mabi=lp64 -march=rv64imac 
+LDFLAGS-u-boot += -lgcc -lgcc_eh
+LDFLAGS += -lgcc
+# to link gcc runtime lib explicitly
+CROSS_COMPILE= riscv64-unknown-elf-
+#riscv64-unknown-elf-
+LD = $(CROSS_COMPILE)ld
+DTB=$(srctree)/board/mindgrove/secure_iot/secure_iot.dtb
+
+

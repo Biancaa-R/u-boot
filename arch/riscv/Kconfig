@@ -4,10 +4,12 @@ menu "RISC-V architecture"
 config SYS_ARCH
 	default "riscv"
 
+
 choice
 	prompt "Target select"
 	optional
-
+	default TARGET_SECURE_IOT
+	
 config TARGET_ANDES_AE350
 	bool "Support Andes ae350"
 
@@ -35,6 +37,9 @@ config TARGET_OPENPITON_RISCV64
 config TARGET_QEMU_VIRT
 	bool "Support QEMU Virt & RVVM Boards"
 	select BOARD_LATE_INIT
+	
+config TARGET_SECURE_IOT
+	bool "Support for Mindgrove Secure IoT SoC Boards"
 
 config TARGET_SIFIVE_UNLEASHED
 	bool "Support SiFive Unleashed Board"
@@ -117,6 +122,7 @@ source "board/sophgo/milkv_duo/Kconfig"
 source "board/sophgo/licheerv_nano/Kconfig"
 source "board/spacemit/bananapi-f3/Kconfig"
 source "board/starfive/visionfive2/Kconfig"
+source "board/mindgrove/secure_iot/Kconfig"
 source "board/thead/th1520_lpi4a/Kconfig"
 source "board/xilinx/mbv/Kconfig"
 
