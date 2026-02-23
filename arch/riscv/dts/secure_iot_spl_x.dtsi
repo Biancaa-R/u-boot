@@ -1,0 +1,20 @@
+/ {
+    binman {
+        multiple-images; 
+
+
+        u-boot-with-spl {
+            filename = "u-boot-with-spl.bin";
+            pad-byte = <0xff>;
+
+            u-boot-spl {
+
+                no-write-symbols;
+            };
+
+            u-boot {
+                offset = <0x10000>; 
+            };
+        };
+    };
+};

@@ -196,8 +196,8 @@ static __u32 get_fatent(fsdata *mydata, __u32 entry)
 		return ret;
 	}
 
-	debug("FAT%d: entry: 0x%08x = %d, offset: 0x%04x = %d\n",
-	       mydata->fatsize, entry, entry, offset, offset);
+	// debug("FAT%d: entry: 0x%08x = %d, offset: 0x%04x = %d\n",
+	//        mydata->fatsize, entry, entry, offset, offset);
 
 	/* Read a new block of FAT entries into the cache. */
 	if (bufnum != mydata->fatbufnum) {
@@ -240,8 +240,8 @@ static __u32 get_fatent(fsdata *mydata, __u32 entry)
 			ret >>= 4;
 		ret &= 0xfff;
 	}
-	debug("FAT%d: ret: 0x%08x, entry: 0x%08x, offset: 0x%04x\n",
-	       mydata->fatsize, ret, entry, offset);
+	// debug("FAT%d: ret: 0x%08x, entry: 0x%08x, offset: 0x%04x\n",
+	//        mydata->fatsize, ret, entry, offset);
 
 	return ret;
 }
@@ -692,15 +692,15 @@ static int get_fs_info(fsdata *mydata)
 		return -1;
 	}
 
-	debug("FAT%d, fat_sect: %d, fatlength: %d\n",
-	       mydata->fatsize, mydata->fat_sect, mydata->fatlength);
-	debug("Rootdir begins at cluster: %d, sector: %d, offset: %x\n"
-	       "Data begins at: %d\n",
-	       mydata->root_cluster,
-	       mydata->rootdir_sect,
-	       mydata->rootdir_sect * mydata->sect_size, mydata->data_begin);
-	debug("Sector size: %d, cluster size: %d\n", mydata->sect_size,
-	      mydata->clust_size);
+	// debug("FAT%d, fat_sect: %d, fatlength: %d\n",
+	//        mydata->fatsize, mydata->fat_sect, mydata->fatlength);
+	// debug("Rootdir begins at cluster: %d, sector: %d, offset: %x\n"
+	//        "Data begins at: %d\n",
+	//        mydata->root_cluster,
+	//        mydata->rootdir_sect,
+	//        mydata->rootdir_sect * mydata->sect_size, mydata->data_begin);
+	// debug("Sector size: %d, cluster size: %d\n", mydata->sect_size,
+	//       mydata->clust_size);
 
 	return 0;
 }
@@ -895,8 +895,8 @@ void *fat_next_cluster(fat_itr *itr, unsigned int *nbytes)
 		read_size = itr->fsdata->clust_size;
 	}
 
-	log_debug("FAT read(sect=%d), clust_size=%d, read_size=%u\n",
-		  sect, itr->fsdata->clust_size, read_size);
+	// log_debug("FAT read(sect=%d), clust_size=%d, read_size=%u\n",
+	// 	  sect, itr->fsdata->clust_size, read_size);
 
 	/*
 	 * NOTE: do_fat_read_at() had complicated logic to deal w/
@@ -919,13 +919,13 @@ void *fat_next_cluster(fat_itr *itr, unsigned int *nbytes)
 		itr->next_clust++;
 		if (itr->next_clust * itr->fsdata->clust_size >=
 		    itr->fsdata->rootdir_size) {
-			debug("nextclust: 0x%x\n", itr->next_clust);
+			// debug("nextclust: 0x%x\n", itr->next_clust);
 			itr->last_cluster = 1;
 		}
 	} else {
 		itr->next_clust = get_fatent(itr->fsdata, itr->next_clust);
 		if (CHECK_CLUST(itr->next_clust, itr->fsdata->fatsize)) {
-			debug("nextclust: 0x%x\n", itr->next_clust);
+			// debug("nextclust: 0x%x\n", itr->next_clust);
 			itr->last_cluster = 1;
 		}
 	}

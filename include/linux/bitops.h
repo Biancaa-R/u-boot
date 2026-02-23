@@ -6,6 +6,7 @@
 #include <asm/types.h>
 #include <asm-generic/bitsperlong.h>
 #include <linux/compiler.h>
+#include <stdint.h>
 
 #ifdef	__KERNEL__
 #define BIT(nr)			(1UL << (nr))

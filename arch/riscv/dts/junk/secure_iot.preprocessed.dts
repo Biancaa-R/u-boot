@@ -1,0 +1,203 @@
+# 0 "secure_iot.dts"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "secure_iot.dts"
+/dts-v1/;
+
+
+# 1 "secure_iot_spl.dtsi" 1
+/ {
+    binman {
+        multiple-images;
+
+        u-boot-with-spl {
+            filename = "u-boot-with-spl.bin";
+            pad-byte = <0xff>;
+
+            u-boot-spl {
+                no-write-symbols;
+            };
+
+            itb {
+                offset = <0x200000>;
+                type = "fit";
+                #address-cells = <1>;
+                fit,fdt-list = "of-list";
+
+                description = "Mindgrove Secure IoT Configuration";
+
+                images {
+                    uboot {
+                        description = "U-Boot Proper (S-mode)";
+                        type = "standalone";
+                        os = "u-boot";
+                        arch = "riscv";
+                        compression = "none";
+                        load = <0x90200000>;
+                        entry = <0x90200000>;
+                        u-boot-nodtb { };
+                    };
+
+                    opensbi {
+                        description = "OpenSBI (M-mode)";
+                        type = "firmware";
+                        os = "opensbi";
+                        arch = "riscv";
+                        compression = "none";
+                        load = <0x90000000>;
+                        entry = <0x90000000>;
+                        blob {
+                            filename = "/home/biancaa/boot_test/opensbi/build/platform/generic/firmware/fw_payload.bin";
+                        };
+                    };
+
+                    fdt {
+                        description = "Device Tree";
+                        type = "flat_dt";
+                        compression = "none";
+                        align = <8>;
+                        u-boot-dtb { };
+                    };
+                };
+
+                configurations {
+                    default = "conf";
+                    conf {
+                        description = "Mindgrove Secure IoT Configuration";
+                        firmware = "opensbi";
+                        loadables = "uboot", "fdt";
+                    };
+                };
+            };
+        };
+    };
+};
+# 5 "secure_iot.dts" 2
+
+/ {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    compatible = "mindgrove,secure-iot";
+    model = "Mindgrove Secure IoT SoC";
+
+    chosen {
+        stdout-path = &uart0;
+    };
+
+    cpus {
+        #address-cells = <2>;
+        #size-cells = <0>;
+        timebase-frequency = <32768>;
+
+        CPU0: cpu@0 {
+            device_type = "cpu";
+            reg = <0x0 0x0>;
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdc";
+            mmu-type = "riscv,sv39";
+            clock-frequency = <700000000>;
+
+            CPU0_intc: interrupt-controller {
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+            };
+        };
+    };
+
+    memory@90000000 {
+    device_type = "memory";
+    reg = <0x0 0x90000000 0x0 0x800000>;
+    };
+
+    ram@80000000 {
+        device_type = "memory";
+        reg = <0x0 0x80000000 0x0 0x20000>;
+    };
+
+    flash@B0000000 {
+    compatible = "mmio-flash";
+    reg = <0x0 0xB0000000 0x0 0x1000000>;
+    read-only;
+    };
+    wdt@0x40400 {
+    compatible = "mindgrove,wdt";
+    reg = <0x0 0x40400 0x0 0x100>;
+    clocks = <&clock>;
+    status = "okay";
+    };
+
+
+    psram@00000000 {
+        device_type = "memory";
+        reg = <0x0 0x90000000 0x0 0x800000>;
+    };
+
+    pmp@00000000 {
+        compatible = "riscv,pmp";
+        reg = <0x0 0x90000000 0x0 0x800000>;
+        riscv,pmp-permissions = <0x7>;
+    };
+
+    soc {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        compatible = "mindgrove,secure-iot-soc", "simple-bus";
+        ranges;
+
+        clint@2000000 {
+            compatible = "riscv,clint0";
+            interrupts-extended = <&CPU0_intc 3 &CPU0_intc 7>;
+            reg = <0x0 0x2000000 0x0 0xc0000>;
+        };
+
+        clock: oscillator {
+            #clock-cells = <0>;
+            compatible = "fixed-clock";
+            clock-frequency = <70000000>;
+        };
+
+        plic@c000000 {
+            compatible = "riscv,plic0";
+            interrupt-controller;
+            #interrupt-cells = <2>;
+            reg = <0x0 0xc000000 0x0 0x4000000>;
+            interrupts-extended = <&CPU0_intc 11 &CPU0_intc 9>;
+            riscv,max-priority = <7>;
+            riscv,ndev = <29>;
+        };
+
+        uart0: serial@11300 {
+        compatible = "mindgrove,uart";
+        reg = <0x0 0x11300 0x0 0x1000>;
+        status = "okay";
+        clock-frequency = <30000000>;
+        current-speed = <115200>;
+    };
+
+        spi: spi@20100 {
+            compatible = "shakti,spi1";
+            reg = <0x0 0x20100 0x0 0x100>;
+            clocks = <&clock>;
+            shakti,controller = <1>;
+            shakti,spi-frequency = <3500000>;
+            shakti,lsb-first = <0>;
+            shakti,communication-mode = <0x3>;
+            shakti,cs-high = <1>;
+            shakti,cpha = <0>;
+            shakti,cpol = <0>;
+            shakti,fifo-depth = <31>;
+
+            mmc-slot@0 {
+                compatible = "mmc-spi-slot";
+                #address-cells = <1>;
+                #size-cells = <0>;
+                reg = <0x0 0x0 0x0>;
+                voltage-ranges = <3300 3300>;
+                spi-max-frequency = <3500000>;
+            };
+        };
+
+    };
+};

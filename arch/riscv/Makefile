@@ -60,7 +60,7 @@ CFLAGS_EFI		+= $(ARCH_FLAGS)
 libs-y += arch/riscv/cpu/
 #libs-y += arch/riscv/cpu/$(CPU)/
 libs-y += arch/riscv/lib/
-KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
+#KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
 CFLAGS += -mabi=lp64 -march=rv64imac 
 LDFLAGS-u-boot += -lgcc -lgcc_eh
 LDFLAGS += -lgcc

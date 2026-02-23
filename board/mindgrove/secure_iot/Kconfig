@@ -50,7 +50,7 @@
 # 	imply SPL_LOAD_FIT
 # endif
 
-#idhu na thappa potu vachadhu ->
+#idhu na thappa potu vachadhu -
 # menuconfig TARGET_SECURE_IOT
 #     bool "mindgrove_secure_iot Board"
 #     depends on ARCH_RISCV
@@ -66,6 +66,7 @@ config CPU_RISCV64_FLAGS
     string
     default "-march=rv64imafdc_zicsr_zifencei -mabi=lp64d"
 
+CONFIG_RELOCATABLE=n
 
 config SYS_BOARD
     string
@@ -114,6 +115,10 @@ config BOARD_SPECIFIC_OPTIONS
     select RISCV_SMODE
     select RAM
     imply MINDGROVE_SERIAL
+    imply SECURE_IOT_SERIAL
+    imply SECURE_IOT_WDT
+    imply SECURE_IOT_SPI
+    imply SHAKTI_SPI
     imply SUPPORT_SPL
     imply SPL_RISCV_MMODE
     imply SPL_OPENSBI
@@ -123,7 +128,13 @@ config SPL_TIMER
     bool "Enable timer in SPL"
     default n
     
+config SPL_HAS_BSS_SECTION
+    bool "Setting off the bss section in spl"
+    default n
 
+config CONFIG_HAVE_INIT_STACK
+    bool "setting the initial stack setup"
+    default y
     
 
 endif

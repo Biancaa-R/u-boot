@@ -18,10 +18,22 @@ _all:
 
 # Determine target architecture for the sandbox
 LDFLAGS-u-boot += -lgcc -lgcc_eh
-KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
+#KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
 LDFLAGS += -lgcc
 CROSS_COMPILE= riscv64-unknown-elf-
-CFLAGS += -march=rv64imac -mabi=lp64
+CFLAGS += -march=rv64imafc -mabi=lp64
+# Use rv64ima (No 'c' extension) to avoid alignment/illegal instruction issues
+CFLAGS += -march=rv64ima -mabi=lp64
+KBUILD_CFLAGS += -march=rv64ima -mabi=lp64
+MARCH += rv64imaf_zicsr_zifencei 
+FLAGS_c += -mno-relax -fno-pie -fno-pic -fno-common
+MABI  += lp64f  
+# Remove -fPIC; we want absolute addressing for 0x90200000
+# KBUILD_CFLAGS += -fPIC  <-- DELETE THIS LINE
+
+# Ensure linker relaxation is off to keep GP stable
+KBUILD_CFLAGS += -mno-relax
+
 
 #riscv64-unknown-elf-
 LD = $(CROSS_COMPILE)ld

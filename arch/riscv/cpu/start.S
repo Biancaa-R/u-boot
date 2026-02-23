@@ -216,7 +216,7 @@ wait_for_gd_init:
 #endif
 
 #ifdef CONFIG_DEBUG_UART
-	jal	debug_uart_init
+	/*jal	debug_uart_init*/
 #endif
 
 	mv	a0, zero		/* a0 <-- boot_flags = 0 */

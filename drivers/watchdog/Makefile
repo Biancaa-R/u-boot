@@ -56,4 +56,4 @@ obj-$(CONFIG_WDT_TANGIER) += tangier_wdt.o
 obj-$(CONFIG_WDT_XILINX) += xilinx_wwdt.o
 obj-$(CONFIG_WDT_ADI) += adi_wdt.o
 obj-$(CONFIG_WDT_QCOM) += qcom-wdt.o
-obj-$(CONFIG_SECURE_IOT_WDT) += u-boot_wdt.o
+#obj-$(CONFIG_SECURE_IOT_WDT) += u-boot_wdt.o

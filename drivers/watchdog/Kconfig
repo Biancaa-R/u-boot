@@ -477,4 +477,15 @@ config WDT_FTWDT010
 	help
 	  Faraday Technology ftwdt010 watchdog is an architecture independent
 	  watchdog. It is usually used in SoC chip design.
+
+config SECURE_IOT_WDT
+	bool "Mindgrove Secure IoT SoC Watchdog support"
+	depends on WDT
+	select DM_WDT
+	help
+	  Support for the Mindgrove Secure IoT SoC Watchdog Timer.
+	  Found on Mindgrove S2401 RISC-V platform. Performs full
+	  system reset when timeout expires. Enable this to enable
+	  the 'wdt' command for this platform.
+	
 endmenu
