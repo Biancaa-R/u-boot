@@ -29,6 +29,7 @@
 #include <dm/util.h>
 #include <linux/list.h>
 #include <linux/printk.h>
+#include <event.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -110,11 +111,15 @@ int dm_init(bool of_live)
 		ret = dm_setup_inst();
 		if (ret) {
 			log_debug("dm_setup_inst() failed: %d\n", ret);
+			printf("Checking debug print\n");
 			return ret;
 		}
 	} else {
 		ret = device_bind_by_name(NULL, false, &root_info,
 					  &DM_ROOT_NON_CONST);
+		if(ret){
+			printf("BRUHH ret non zero %d",ret);
+		}
 		if (ret)
 			return ret;
 		if (CONFIG_IS_ENABLED(OF_CONTROL))
@@ -329,7 +334,7 @@ int dm_autoprobe(void)
 	ret = dm_probe_devices(gd->dm_root, !(gd->flags & GD_FLG_RELOC));
 	if (ret)
 		return log_msg_ret("pro", ret);
-
+	printf("Probed it \n");
 	return 0;
 }
 
@@ -384,10 +389,16 @@ int dm_init_and_scan(bool pre_reloc_only)
 			return ret;
 		}
 	}
+	//gd->flags |= GD_FLG_RELOC;	
 	if (CONFIG_IS_ENABLED(DM_EVENT)) {
-		ret = event_notify_null(gd->flags & GD_FLG_RELOC ?
-					EVT_DM_POST_INIT_R :
-					EVT_DM_POST_INIT_F);
+		printf("Notify null \n");
+		// ret = event_notify_null(gd->flags & GD_FLG_RELOC ?
+		// 			EVT_DM_POST_INIT_R :
+		// 			EVT_DM_POST_INIT_F);
+		//ret = EVT_DM_POST_INIT_F ;
+		ret=0;
+					
+		printf("Notify null after %d\n",ret);
 		if (ret)
 			return log_msg_ret("ev", ret);
 	}

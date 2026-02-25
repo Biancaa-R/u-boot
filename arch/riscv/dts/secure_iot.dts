@@ -1,4 +1,7 @@
 /dts-v1/;
+//#include "starfive-visionfive2-binman.dtsi"
+
+//#include "secure_iot_spl.dtsi"
 
 / {
     #address-cells = <2>;
@@ -6,23 +9,34 @@
     compatible = "mindgrove,secure-iot";
     model = "Mindgrove Secure IoT SoC";
 
+    aliases {
+        spi0 = &spi0;
+        serial0 = &uart0;
+    };
     chosen {
-        stdout-path = &uart;
+        stdout-path = &uart0;
+            
+        opensbi_config: config {    
+        compatible = "opensbi,config";
+        cold-boot-harts = <0>;   
+        };
     };
 
     cpus {
-        #address-cells = <2>;
+        #address-cells = <1>;
         #size-cells = <0>;
-        timebase-frequency = <32768>;
+        timebase-frequency = <30000000>;
+        u-boot,dm-pre-reloc;
 
         CPU0: cpu@0 {
             device_type = "cpu";
-            reg = <0x0 0x0>;
+            reg = <0>;
             status = "okay";
-            compatible = "riscv";
+            compatible = "mindgrove,c-class", "riscv";
             riscv,isa = "rv64imafdc";
             mmu-type = "riscv,sv39";
-            clock-frequency = <700000000>;
+            clock-frequency = <30000000>;
+            phandle = <1>;
 
             CPU0_intc: interrupt-controller {
                 #interrupt-cells = <1>;
@@ -32,9 +46,14 @@
         };
     };
 
+    psram@90000000 {
+    device_type = "memory"; 
+    reg = <0x0 0x90000000 0x0 0x800000>;
+    };
+
     memory@80000000 {
         device_type = "memory";
-        reg = <0x0 0x80000000 0x0 0x20000>;
+        reg = <0x0 0x80000000 0x0 0x10000000>;
     };
 
     flash@B0000000 {
@@ -42,74 +61,173 @@
     reg = <0x0 0xB0000000 0x0 0x1000000>;
     read-only;
     };
-    wdt@0x40400 { 
-    compatible = "mindgrove,wdt";
-    reg = <0x0 0x40400 0x0 0x100>;
-    clocks = <&clock>;
-    status = "okay";
-    };
 
-
-    psram@90000000 {
-        compatible = "mmio-sram";
-        reg = <0x0 0x90000000 0x0 0x800000>;
-    };
 
     soc {
-        #address-cells = <2>;
-        #size-cells = <2>;
+        #address-cells = <1>;
+        #size-cells = <1>;
         compatible = "mindgrove,secure-iot-soc", "simple-bus";
-        ranges;
+        ranges = <0x0 0x0 0x0 0x8000000>;
+        u-boot,dm-pre-reloc;
 
-        clint@2000000 {
-            compatible = "riscv,clint0";
-            interrupts-extended = <&CPU0_intc 3 &CPU0_intc 7>;
-            reg = <0x0 0x2000000 0x0 0xc0000>;
-        };
-
-        clock: oscillator {
+        osc: oscillator {
             #clock-cells = <0>;
             compatible = "fixed-clock";
-            clock-frequency = <70000000>;
+            clock-frequency = <30000000>;
+        };
+
+        clint: clint@2000000 {
+            compatible = "riscv,clint0";
+            interrupts-extended = <&CPU0_intc 3 &CPU0_intc 7>;
+            reg = <0x2000000 0x10000>;
+            riscv,has-64-bit-timer; 
+            u-boot,dm-pre-reloc;
         };
 
         plic@c000000 {
             compatible = "riscv,plic0";
             interrupt-controller;
             #interrupt-cells = <2>;
-            reg = <0x0 0xc000000 0x0 0x4000000>;
+            reg = <0xc000000 0x4000000>;
             interrupts-extended = <&CPU0_intc 11 &CPU0_intc 9>;
             riscv,max-priority = <7>;
             riscv,ndev = <29>;
         };
 
-        uart: uart@11300 {
-            compatible = "mindgrove,uart";
-            reg = <0x0 0x11300 0x0 0x100>;
-            clock-frequency = <50000000>;
-            /* interrupts = <...>;  // required for Linux */
+        pinctrl: pinctrl@40400 {
+            compatible = "mindgrove,pinctrl";
+            reg = <0x40400 0x1000>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+            u-boot,dm-pre-reloc;
+
+            spi2_pins: spi2-pins {
+                pinmux = <
+                    14 0
+                    15 0
+                    16 0
+                    17 0
+                >;
+            };
+        };
+        
+        spi0: spi@20200 {
+        compatible = "mindgrove,spi";
+        reg = <0x20200 0x100>;
+        status = "okay";
+        clocks = <&osc>;
+        mindgrove,max-bits-per-word = <8>;
+        spi-max-frequency = <35000000>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&spi2_pins>;
+        cpol = <0>;
+        cpha = <0>;
+        cs-gpios = <0>;
+        num-cs = <2>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+        mindgrove,lsb-first = <0>;
+        mindgrove,communication-mode = <0x3>; 
+        mindgrove,cs-high = <0>;
+        mindgrove,cpha = <0>;
+        mindgrove,cpol = <0>;
+        mindgrove,fifo-depth = <32>;
+        u-boot,dm-pre-reloc;
+
+            mmc_spi: mmc-spi-slot@0 {
+                compatible = "mmc-spi-slot";
+                reg = <0>; 
+                voltage-ranges = <3200 3400>; 
+                spi-max-frequency = <10000000>;  
+                max-frequency = <30000000>; 
+                broken-cd;
+                no-1-8-v;
+                status = "okay";
+                u-boot,dm-pre-reloc;
+            };
+
+            flash@1 {
+                compatible = "jedec,spi-nor", "spi-flash";
+                reg = <1>; 
+                spi-max-frequency = <10000000>;
+                u-boot,dm-pre-reloc;
+                status = "okay";
+            };
         };
 
-        spi: spi@20100 {
-            compatible = "shakti,spi1";
-            reg = <0x0 0x20100 0x0 0x100>;
-            clocks = <&clock>;
-            shakti,controller = <1>;
-            shakti,spi-frequency = <3500000>;
-            shakti,lsb-first = <0>;
-            shakti,communication-mode = <0x3>;
-            shakti,cs-high = <1>;
-            shakti,cpha = <0>;
-            shakti,cpol = <0>;
-            shakti,fifo-depth = <31>;
+        uart0: serial@11300 {
+        compatible = "mindgrove,uart";
+        reg = <0x11300 0x1000>;
+        status = "okay";
+        clocks = <&osc>;
+        clock-frequency = <30000000>;
+        current-speed = <115200>;
+        u-boot,dm-pre-reloc;
+        };
+    };
 
-            mmc-slot@0 {
-                compatible = "mmc-spi-slot";
+
+    binman {
+        multiple-images;
+
+        u-boot-with-spl {
+            filename = "u-boot-with-spl.bin";
+            pad-byte = <0xff>;
+
+            u-boot-spl {
+                no-write-symbols;
+            };
+
+            itb {
+                offset = <0x200000>;
+                type = "fit";
                 #address-cells = <1>;
-                #size-cells = <0>; 
-                reg = <0x0 0x0 0x0>; 
-                voltage-ranges = <3300 3300>;
-                spi-max-frequency = <3500000>; 
+                fit,fdt-list = "of-list"; 
+
+                description = "Mindgrove Secure IoT Configuration";
+
+                images {
+                    uboot {
+                        description = "U-Boot Proper (S-mode)";
+                        type = "standalone";
+                        os = "u-boot";
+                        arch = "riscv";
+                        compression = "none";
+                        load = <0x90200000>;
+                        entry = <0x90200000>; 
+                        u-boot-nodtb { };
+                    };
+
+                    opensbi {
+                        description = "OpenSBI (M-mode)";
+                        type = "firmware";
+                        os = "opensbi";
+                        arch = "riscv";
+                        compression = "none";
+                        load = <0x90000000>;
+                        entry = <0x90000000>; 
+                        blob {
+                            filename = "/home/biancaa/boot_test/opensbi/build/platform/generic/firmware/fw_payload.bin";
+                        };
+                    };
+
+                    fdt {
+                        description = "Device Tree";
+                        type = "flat_dt";
+                        compression = "none";
+                        align = <8>;
+                        u-boot-dtb { };
+                    };
+                };
+
+                configurations {
+                    default = "conf";
+                    conf {
+                        description = "Mindgrove Secure IoT Configuration";
+                        firmware = "opensbi";     
+                        loadables = "uboot", "fdt"; 
+                    };
+                };
             };
         };
     };

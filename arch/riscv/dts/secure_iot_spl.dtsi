@@ -1,0 +1,66 @@
+/ {
+    binman {
+        multiple-images;
+
+        u-boot-with-spl {
+            filename = "u-boot-with-spl.bin";
+            pad-byte = <0xff>;
+
+            u-boot-spl {
+                no-write-symbols;
+            };
+
+            itb {
+                offset = <0x200000>;
+                type = "fit";
+                #address-cells = <1>;
+                fit,fdt-list = "of-list"; 
+
+                description = "Mindgrove Secure IoT Configuration";
+
+                images {
+                    uboot {
+                        description = "U-Boot Proper (S-mode)";
+                        type = "standalone";
+                        os = "u-boot";
+                        arch = "riscv";
+                        compression = "none";
+                        load = <0x90200000>;
+                        entry = <0x90200000>; 
+                        u-boot-nodtb { };
+                    };
+
+                    opensbi {
+                        description = "OpenSBI (M-mode)";
+                        type = "firmware";
+                        os = "opensbi";
+                        arch = "riscv";
+                        compression = "none";
+                        load = <0x90000000>;
+                        entry = <0x90000000>; 
+                        blob {
+                            filename = "/home/biancaa/boot_test/opensbi/build/platform/generic/firmware/fw_payload.bin";
+                        };
+                    };
+
+                    fdt {
+                        description = "Device Tree";
+                        type = "flat_dt";
+                        compression = "none";
+                        align = <8>;
+                        u-boot-dtb { };
+                    };
+                };
+
+                configurations {
+                    default = "conf";
+                    conf {
+                        description = "Mindgrove Secure IoT Configuration";
+                        firmware = "opensbi";     
+                        loadables = "uboot", "fdt"; 
+                    };
+                };
+            };
+        };
+    };
+};

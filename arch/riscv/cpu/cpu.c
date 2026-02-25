@@ -705,6 +705,10 @@ EVENT_SPY_SIMPLE(EVT_DM_POST_INIT_F, riscv_cpu_setup);
 
 int arch_early_init_r(void)
 {
+	if (!gd->dm_root) {
+        printf("CRITICAL: dm_root is NULL in arch_early_init_r!\n");
+        return 0; 
+    }
 	if (IS_ENABLED(CONFIG_SYSRESET_SBI))
 		device_bind_driver(gd->dm_root, "sbi-sysreset",
 				   "sbi-sysreset", NULL);
@@ -750,5 +754,6 @@ __weak int cleanup_before_linux(void)
 
 void arch_setup_gd(gd_t *new_gd)
 {
-	set_gd(new_gd);
+	set_gd(new_gd); //causes memory issues
+	asm volatile("" ::: "memory");
 }

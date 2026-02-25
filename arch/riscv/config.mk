@@ -11,7 +11,7 @@
 #
 # Determine target architecture for the sandbox
 LDFLAGS-u-boot += -lgcc -lgcc_eh
-KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
+#KBUILD_CFLAGS += -fPIC   # for position-independent code if needed
 CROSS_COMPILE= riscv64-unknown-elf-
 #riscv64-unknown-elf-
 LD = $(CROSS_COMPILE)ld

@@ -51,6 +51,7 @@
 #include <dm/root.h>
 #include <linux/errno.h>
 #include <linux/log2.h>
+//#include <board_r.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -74,6 +75,9 @@ __weak void yellow_led_on(void) {}
 __weak void yellow_led_off(void) {}
 __weak void blue_led_on(void) {}
 __weak void blue_led_off(void) {}
+
+/* Standard RISC-V relocate_code prototype from start.S */
+extern void relocate_code(ulong sp, gd_t *new_gd, ulong relocaddr);
 
 /*
  * Why is gd allocated a register? Prior to reloc it might be better to
@@ -571,6 +575,19 @@ static int reserve_global_data(void)
 	gd->new_gd = (gd_t *)map_sysmem(gd->start_addr_sp, sizeof(gd_t));
 	debug("Reserving %zu Bytes for Global Data at: %08lx\n",
 	      sizeof(gd_t), gd->start_addr_sp);
+	printf("Reserve global data function \n");
+	printf("RAM base: %lx\n", gd->ram_base);
+	printf("RAM size: %lx\n", gd->ram_size);
+	printf("RAM top : %lx\n", gd->ram_top);
+	printf("SP      : %lx\n", gd->start_addr_sp);
+
+	printf("Additionally \n");
+	printf("[DEBUG] GD structure size: %zu\n", sizeof(gd_t));
+	printf("[DEBUG] Current relocaddr: %08lx\n", gd->relocaddr);
+	printf("[DEBUG] Start SP: %08lx, RAM top: %08lx\n",
+       gd->start_addr_sp, gd->ram_top);
+
+
 	return 0;
 }
 
@@ -745,6 +762,10 @@ static int setup_reloc(void)
 	}
 
 	memcpy(gd->new_gd, (char *)gd, sizeof(gd_t));
+	debug("Relocating to if happening (Just so it prints even if skip reloc flag is set :/ ) %08lx, new gd at %08lx, sp at %08lx\n",
+		  gd->relocaddr, (ulong)map_to_sysmem(gd->new_gd),
+		  gd->start_addr_sp);
+	printf("[RELOC] old GD at %p, new GD at %p\n", gd, gd->new_gd);
 
 	if (gd->flags & GD_FLG_SKIP_RELOC) {
 		debug("Skipping relocation due to flag\n");
@@ -773,8 +794,36 @@ static int fix_fdt(void)
 
 static int jump_to_copy(void)
 {
-	if (gd->flags & GD_FLG_SKIP_RELOC)
+	if (gd->flags & GD_FLG_SKIP_RELOC){
+		debug("[COPY] SKIP_RELOC set! Jumping directly\n");
+		//return 0;
+		//for time being !
+		gd_t *new_gd_ptr = (gd_t *)0x907DF000; 
+		// asm volatile (
+    	// 	"mv gp, %0\n"           // Update GP so gd->dm_root works
+    	// 	: : "r"(new_gd_ptr) : "memory"
+		// 	);
+
+		// set_gd(gd->new_gd);
+		asm volatile ("mv s0, sp");
+		memcpy(new_gd_ptr, (void *)gd, sizeof(gd_t));
+        new_gd_ptr->new_gd = new_gd_ptr;
+        new_gd_ptr->relocaddr = 0x90200000;
+        new_gd_ptr->reloc_off = 0;
+
+		asm volatile (
+            "mv a0, %0\n"           // Argument 1: new_gd
+            "mv a1, %1\n"           // Argument 2: relocaddr
+            "mv sp, %2\n"           // PIVOT STACK: Move to high RAM
+            "mv gp, %0\n"           // SET GP: Point to new Global Data
+            "jr %3\n"               // JUMP: Go to board_init_r and never look back
+            : 
+            : "r"(gd->new_gd), "r"(gd->relocaddr), "r"(gd->start_addr_sp), "r"(board_init_r)
+            : "memory"
+        );
+		//board_init_r(gd, gd->relocaddr);
 		return 0;
+	}
 	/*
 	 * x86 is special, but in a nice way. It uses a trampoline which
 	 * enables the dcache if possible.
@@ -798,6 +847,8 @@ static int jump_to_copy(void)
 # endif
 #else
 	relocate_code(gd->start_addr_sp, gd->new_gd, gd->relocaddr);
+	debug("[COPY] About to call relocate_code() with SP=%08lx\n", gd->start_addr_sp);
+
 #endif
 
 	return 0;
@@ -1041,23 +1092,306 @@ static void initcall_run_f(void)
 #endif
 }
 
-void board_init_f(ulong boot_flags)
+void board_init_f_1(ulong boot_flags)
 {
 	struct board_f boardf;
 
 	gd->flags = boot_flags;
 	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+	//gd->flags |= GD_FLG_SKIP_RELOC; 
+    //gd->relocaddr = 0x90200000; // Source == Destination
+    //gd->reloc_off = 0;          // Offset must be 0
+	    /* Manual BSS clear (RISC-V) */
 	gd->boardf = &boardf;
-
+    extern char __bss_start[], __bss_end[];
+    memset(__bss_start, 0, __bss_end - __bss_start);
+    
 	initcall_run_f();
+
+	printf("UART WORKS till board_init_f  SP=0x%lx\n", gd->start_addr_sp);  // Should print
+	//gd->flags |= GD_FLG_SKIP_RELOC;
+
+    /* Setup final gd/sp */
+    //gd->flags |= GD_FLG_SKIP_RELOC;
+    gd->relocaddr = 0x90200000; 
+
+	//gd->boardf = &boardf;
+
+	// if (gd->flags & GD_FLG_SKIP_RELOC) {
+    //     // Optional: debug print if UART is ready
+    //     // debug("Skipping copy, jumping to board_init_r\n");
+        
+    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
+    // }
+	// if (gd->flags & GD_FLG_SKIP_RELOC) {
+    //     // This sets the REAL GP and REAL SP so the 0x48 crash stops
+    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
+    // }
+
+	// Direct jump to board_init_r (bypasses crt0.S relocate_code)
+	printf("=== Mindgrove: Skipping relocation (OpenSBI@0x90000000)===\n");
+    printf("SP ready: 0x%lx, jumping to board_init_r\n", gd->start_addr_sp);
+
+    board_init_r(gd, 0x0);
 
 #if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \
 		!defined(CONFIG_EFI_APP) && !CONFIG_IS_ENABLED(X86_64) && \
 		!defined(CONFIG_ARC)
 	/* NOTREACHED - jump_to_copy() does not return */
-	hang();
+	//hang();
+	//bloody hell
 #endif
 }
+
+// #define PTE_V    0x001
+// #define PTE_RW   0x080  
+// #define PTE_RX   0x040
+// #define PTE_AF   0x020
+#define PTE_PAGE_SHIFT 12
+
+static inline uintptr_t PTE_PPN(uintptr_t pa) { return pa >> PTE_PAGE_SHIFT; }
+
+// void mindgrove_sv39_init(void) {
+//     uintptr_t root_pt = 0x903E0000;  // Your malloc area
+    
+//     // Clear L0 page table (4KB)
+//     memset((void*)root_pt, 0, 4096);
+    
+//     // 1GB mapping: VA 0xFFFFFFFF90000000 -> PA 0x90000000 (covers 6MB U-Boot)
+//     uint64_t *pte = (uint64_t*)(root_pt + 0x240 * 8);  // Sv39 index calc
+//     *pte = PTE_PPN(0x90000000) | PTE_V | PTE_RW | PTE_RX | PTE_AF;
+    
+//     // Load Sv39 (S-mode MMU)
+//     asm volatile (
+//         "sfence.vma\n"
+//         "csrw satp, %0\n"
+//         "sfence.vma\n"
+//         : : "r"((1UL<<63) | (root_pt >> 12))  // MODE_SV39 | PPN
+//         : "memory"
+//     );
+//     printf("Mindgrove: Sv39 enabled @ 0x%lx\n", root_pt);
+// }
+
+// #define PTE_V      (1UL<<0)
+// #define PTE_TABLE  (1UL<<1) 
+// #define PTE_R      (1UL<<1) 
+// #define PTE_W      (1UL<<2) 
+// #define PTE_X      (1UL<<3) 
+// #define PTE_AF     (1UL<<6)
+
+// void mindgrove_sv39_init(void) {
+//     uintptr_t root_pt = 0x903E0000;
+    
+//     // L1 PTE[0x241] → L2 table
+//     uint64_t *pte_l1 = (uint64_t*)(root_pt + 0x241*8);
+//     *pte_l1 = PTE_PPN(0x903E1000) | PTE_V | PTE_TABLE;
+    
+//     // L2 table: Leaf PTE[0] → U-Boot physical 0x90200000
+//     uint64_t *pte_l2 = (uint64_t*)0x903E1000;
+//     *pte_l2 = PTE_PPN(0x90200000) | PTE_V | PTE_R | PTE_W | PTE_X | PTE_AF;
+    
+//     // satp = MODE=8(Sv39) | root_pt>>12
+//     asm volatile("csrw satp, %0; sfence.vma" : : "r"((1UL<<63)|(root_pt>>12)));
+// }
+
+void mindgrove_sv39_init(void) {
+    uintptr_t root_pt = 0x903E0000;
+    printf("Root PT: 0x%lx\n", root_pt);
+    
+    // Build tables...
+    uint64_t satp_val = (1UL<<63) | (root_pt >> 12);  // Sv39 mode
+    printf("SATp val: 0x%lx\n", satp_val);
+    
+    asm volatile("csrw satp, %0" : : "r"(satp_val));
+    asm volatile("sfence.vma");
+    
+    uint64_t check_satp;
+    asm volatile("csrr %0, satp" : "=r"(check_satp));
+    printf("SATp check: 0x%lx  (expect: 0x%lx)\n", check_satp, satp_val);
+    
+    // If check_satp != satp_val → **HARDWARE ISSUE!**
+}
+
+void pmp_debug(void) {
+    uint64_t pmpcfg0, pmpaddr0;
+    asm("csrr %0, pmpcfg0" : "=r"(pmpcfg0));
+    asm("csrr %0, pmpaddr0" : "=r"(pmpaddr0));
+    printf("PMPcfg0: 0x%lx PMPaddr0: 0x%lx\n", pmpcfg0, pmpaddr0);
+    
+    // Test satp write → TRAP = PMP block
+    uint64_t satp = 0x80000000000903e0;
+    printf("satp BEFORE: ");
+    asm("csrr %0, satp" : "=r"(satp));
+    printf("0x%lx\n", satp);
+    
+    asm("csrw satp, %0" : : "r"(0x80000000000903e0));  // ← TRAP HERE!
+}
+
+
+
+void board_init_f(ulong boot_flags)
+{
+	struct board_f boardf;
+	//asm volatile("li t0,0x180; csrw mstatus,t0; csrw satp,zero; sfence.vma");
+	    /* CLEAR SPP=1 → Proper S-mode context */
+    // register uint64_t mstatus_val asm ("t0");
+    // asm volatile (
+    //     "csrr %0, mstatus\n"           // Read current mstatus
+    //     "andi %0, %0, ~0x100\n"        // Clear SPP bit (bit 8)
+    //     "ori %0, %0, 0x120\n"          // Set MPP=S-mode(0x1000), FS=3
+    //     "csrw mstatus, %0\n"
+    //     "sfence.vma\n"
+    //     : "=r"(mstatus_val)
+    //     :
+    //     : "memory"
+    // );
+
+	gd->flags = boot_flags;
+	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+	//gd->flags |= GD_FLG_SKIP_RELOC;  // ← ADD THIS ONE LINE ONLY!
+	//gd->flags |= GD_FLG_SKIP_RELOC; 
+    //gd->relocaddr = 0x90200000; // Source == Destination
+    //gd->reloc_off = 0;          // Offset must be 0
+	// asm volatile (
+    // "li t0, 0x180\n"      // Load bitmask for S-Mode (MPP=1)
+    // "csrs mstatus, t0\n"  // Set those bits in mstatus
+    // "li t1, 0x6000\n"     // Bitmask for FS (Floating Point)
+    // "csrs mstatus, t1\n"  // Enable FS so math doesn't crash
+	// );
+	    /* Manual BSS clear (RISC-V) */
+	gd->boardf = &boardf;
+    //extern char __bss_start[], __bss_end[];
+    //memset(__bss_start, 0, __bss_end - __bss_start);
+    gd->start_addr_sp=0x907D0000;
+	//asm volatile("mv sp, %0" : : "r"(gd->start_addr_sp) : );
+
+	// 3. Move the Stack and Update GP (CRITICAL)
+	//printf("Moving stack to 0x907D0000 to prevent code corruption...\n");
+	initcall_run_f();
+
+	printf("UART WORKS till board_init_f ! SP=0x%lx\n", gd->start_addr_sp);  // Should print
+	//gd->flags |= GD_FLG_SKIP_RELOC;
+
+    /* Setup final gd/sp */
+    //gd->flags |= GD_FLG_SKIP_RELOC;
+	//set_gd(gd->new_gd);
+
+	//gd->boardf = &boardf;
+
+	// if (gd->flags & GD_FLG_SKIP_RELOC) {
+    //     // Optional: debug print if UART is ready
+    //     // debug("Skipping copy, jumping to board_init_r\n");
+        
+    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
+    // }
+	// if (gd->flags & GD_FLG_SKIP_RELOC) {
+    //     // This sets the REAL GP and REAL SP so the 0x48 crash stops
+    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
+    // }
+
+	// Direct jump to board_init_r (bypasses crt0.S relocate_code)
+	printf("=== Mindgrove: Skipping relocation (OpenSBI@0x90000000)===\n");
+	//board_init_r(gd, 0);
+	//printf("=== Mindgrove: Skipping relocation ===\n");
+	// MINIMAL board_init_r() - bypass full initcall_run_r()
+	printf("Mindgrove: Minimal board_init_r()\n");
+	printf("DRAM:  6 MiB\n");
+	printf("In:    serial\nOut:   serial\nErr:   serial\n");
+	printf("Net:   \n");
+
+	// Jump directly to main_loop() - skip dangerous initcalls!
+	//mem_malloc_init(0x903E0000, 0x8000);  // Init 4MB malloc pool
+	//env_init();
+    gd->env_addr = (ulong)&default_environment[0];
+    gd->env_valid = ENV_VALID;
+
+	env_set("distro_bootcmd", "mmc dev 0; load mmc 0:1 ${fdt_addr_r} /boot/secure_iot.dtb; load mmc 0:1 ${kernel_addr_r} /boot/uImage; bootm ${kernel_addr_r} - ${fdt_addr_r}");
+    env_set("kernel_addr_r", "0x90800000");
+    env_set("fdt_addr_r", "0x907D0000");
+    
+    // Fix DRAM banks (LMB corruption):
+    gd->bd->bi_dram[0].start = 0x90200000;
+    gd->bd->bi_dram[0].size  = 0x600000;
+	gd->env_valid = 1;
+
+	// 1. Point to your NEW Global Data (High Memory)
+	// gd_t *new_gd_ptr = (gd_t *)0x907DF000; 
+
+	// asm volatile (
+    // "mv gp, %0\n"           // Update GP so gd->dm_root works
+    // : : "r"(new_gd_ptr) : "memory"
+	// );
+
+	// /* CUSTOM MEMORY TEST - PROVES PMP WORKS! */
+    // printf("RAW TEST 0x90200000=0x%lx\n", *(ulong*)0x90200000);
+    // printf("RAW TEST 0x903ddba0=0x%lx\n", *(ulong*)0x903ddba0); 
+
+	//gd->flags |= GD_FLG_RELOC;
+	//gd->flags |= GD_FLG_FULL_MALLOC_INIT;
+	//gd->flags |= GD_FLG_SKIP_RELOC;
+    
+    /* 3. CRITICAL: Populate DRAM banks */
+    // if (!gd->bd->bi_dram[0].size) {
+    //     gd->bd->bi_dram[0].start = 0x90200000;
+    //     gd->bd->bi_dram[0].size  = 0x600000;
+    // }
+	// Force SPI + MMC probe
+	//initr_malloc(); --> I want thiss
+	
+	dm_init_and_scan(true);  // Probe ALL drivers
+	printf("drivers probed\n");
+	//mindgrove_sv39_init();
+
+	//pmp_debug();
+	//board_init_r(gd, 0x0);
+	// board_init_r(gd->new_gd, gd->relocaddr);
+	main_loop();
+    //printf("SP ready: 0x%lx, jumping to board_init_r\n", gd->start_addr_sp);
+
+	/* Run board_init_r initcalls */
+    //initcall_run_list(init_sequence_r); --> Not defined
+
+
+
+#if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \
+		!defined(CONFIG_EFI_APP) && !CONFIG_IS_ENABLED(X86_64) && \
+		!defined(CONFIG_ARC)
+	/* NOTREACHED - jump_to_copy() does not return */
+	//hang();
+	//bloody hell
+#endif
+}
+
+// void board_init_f(ulong boot_flags)
+// {
+//     struct board_f boardf;
+
+//     gd->flags = boot_flags;
+//     gd->flags |= GD_FLG_SKIP_RELOC;  // EARLY - CRITICAL!
+    
+//     /* Manual BSS clear (RISC-V) */
+//     extern char __bss_start[], __bss_end[];
+//     memset(__bss_start, 0, __bss_end - __bss_start);
+    
+//     gd->boardf = &boardf;
+    
+//     /* MINIMAL GD fields that EXIST */
+//     gd->baudrate = CONFIG_BAUDRATE;
+//     gd->ram_size = 0x800000;           // 8MB PSRAM
+//     gd->start_addr_sp = 0x907BDC40;    // Stack top - CRITICAL!
+//     gd->relocaddr = 0x90200000;
+    
+//     printf("UART WORKS! SP=0x%lx\n", gd->start_addr_sp);
+    
+//     /* YOUR ORIGINAL initcalls - they work! */
+//     initcall_run_f();
+    
+//     printf("=== Mindgrove: Skipping relocation ===\n");
+    
+//     /* Direct jump */
+//     board_init_r(gd, 0);
+// }
+
 
 #if defined(CONFIG_X86) || defined(CONFIG_ARC)
 /*

@@ -66,6 +66,8 @@
 #include <wdt.h>
 #include <asm-generic/gpio.h>
 #include <relocate.h>
+#include <dm.h>
+#include <timer.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -230,7 +232,9 @@ static int initr_malloc(void)
 	 * This value MUST match the value of gd->start_addr_sp in board_f.c:
 	 * reserve_noncached().
 	 */
-	start = gd->relocaddr - TOTAL_MALLOC_LEN;
+	//start = gd->relocaddr - TOTAL_MALLOC_LEN;
+	start=0x90300000;
+	#define TOTAL_MALLOC_LEN 0x80000
 	gd_set_malloc_start(start);
 	mem_malloc_init(start, TOTAL_MALLOC_LEN);
 	return 0;
@@ -266,10 +270,12 @@ static int initr_dm(void)
 #endif
 	bootstage_start(BOOTSTAGE_ID_ACCUM_DM_R, "dm_r");
 	ret = dm_init_and_scan(false);
+	printf("Finished scanning \n");
 	bootstage_accum(BOOTSTAGE_ID_ACCUM_DM_R);
 	if (ret)
 		return ret;
 
+	return 0;
 	return dm_autoprobe();
 }
 #endif
@@ -611,12 +617,21 @@ static void initcall_run_r(void)
 	 * Please do not add logic to this function (variables, if (), etc.).
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
+	printf("Conrol in initcall_run_r function execution\n");
+	// unsigned long mstatus_val;
+	// asm volatile("csrr %0, mstatus" : "=r"(mstatus_val));
+	// if ((mstatus_val & 0x1800) == 0) {
+    //  printf("CRITICAL: We have dropped to User Mode!\n");
+	// }
+	printf("Just before trace\n");
 	INITCALL(initr_trace);
-	INITCALL(initr_reloc);
+	//INITCALL(initr_reloc);
+	printf("Just before event\n");
 	INITCALL(event_init);
 	/* TODO: could x86/PPC have this also perhaps? */
 #if CONFIG_IS_ENABLED(ARM) || CONFIG_IS_ENABLED(RISCV)
-	INITCALL(initr_caches);
+	// printf("Just before caches\n");
+	// INITCALL(initr_caches);
 	/* Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
 	 *	 A temporary mapping of IFC high region is since removed,
 	 *	 so environmental variables in NOR flash is not available
@@ -624,28 +639,40 @@ static void initcall_run_r(void)
 	 *	 region.
 	 */
 #endif
+	printf("Just before reloc global data\n");
 	INITCALL(initr_reloc_global_data);
 #if CONFIG_IS_ENABLED(SYS_INIT_RAM_LOCK) && CONFIG_IS_ENABLED(E500)
 	INITCALL(initr_unlock_ram_in_cache);
 #endif
+	printf("Just before barrier\n");
 	INITCALL(initr_barrier);
+	printf("Just before intr malloc [needed]\n");
 	INITCALL(initr_malloc);
+	printf("Just before log init\n");
 	INITCALL(log_init);
+	printf("Just before bootstage\n");
 	INITCALL(initr_bootstage); /* Needs malloc() but has its own timer */
 #if CONFIG_IS_ENABLED(CONSOLE_RECORD)
+	printf("Just before console record init\n");
 	INITCALL(console_record_init);
 #endif
 #if CONFIG_IS_ENABLED(SYS_HAS_NONCACHED_MEMORY)
+	printf("Just before non cacahe init\n");
 	INITCALL(noncached_init);
 #endif
+	printf("Just before live intr\n");
 	INITCALL(initr_of_live);
+	
 #if CONFIG_IS_ENABLED(DM)
+	printf("Just before dm\n");
 	INITCALL(initr_dm);
 #endif
 #if CONFIG_IS_ENABLED(ADDR_MAP)
+	printf("Just before enaling of address map\n");
 	INITCALL(init_addr_map);
 #endif
 #if CONFIG_IS_ENABLED(BOARD_INIT)
+	printf("Just before board initialization board_init\n");
 	INITCALL(board_init);	/* Setup chipselects */
 #endif
 	/*
@@ -655,33 +682,46 @@ static void initcall_run_r(void)
 	 * implement this.
 	 */
 #if CONFIG_IS_ENABLED(CLOCKS)
+	printf("Just before cpu clk info\n");
 	INITCALL(set_cpu_clk_info);
 #endif
 	INITCALL(initr_lmb);
 #if CONFIG_IS_ENABLED(EFI_LOADER)
+	printf("Just before memory efi loader\n");
 	INITCALL(efi_memory_init);
 #endif
 #if CONFIG_IS_ENABLED(BINMAN_FDT)
+	printf("Just before binman\n");
 	INITCALL(initr_binman);
 #endif
 #if CONFIG_IS_ENABLED(FSP_VERSION2)
+	printf("Just before arch fsp interrupt\n");
 	INITCALL(arch_fsp_init_r);
 #endif
+	printf("Just before dm devices\n");
 	INITCALL(initr_dm_devices);
+	printf("Just before init tables\n");
 	INITCALL(stdio_init_tables);
+	printf("Just before serial init\n");
 	INITCALL(serial_initialize);
+	printf("Just before intr announce\n");
 	INITCALL(initr_announce);
-	INITCALL(dm_announce);
+	// printf("Just before dm announce\n");
+	// INITCALL(dm_announce);
 #if CONFIG_IS_ENABLED(WDT)
+	printf("Just before watchdog\n");
 	INITCALL(initr_watchdog);
 #endif
 	WATCHDOG_RESET();
+	printf("Just before initr trap\n");
 	INITCALL(arch_initr_trap);
 #if CONFIG_IS_ENABLED(BOARD_EARLY_INIT_R)
+	printf("Just before board early init\n");
 	INITCALL(board_early_init_r);
 #endif
 	WATCHDOG_RESET();
 #if CONFIG_IS_ENABLED(POST)
+	printf("Just before op backlog\n");
 	INITCALL(post_output_backlog);
 #endif
 	WATCHDOG_RESET();
@@ -690,18 +730,27 @@ static void initcall_run_r(void)
 	 * Do early PCI configuration _before_ the flash gets initialised,
 	 * because PCU resources are crucial for flash access on some boards.
 	 */
+	printf("Just before pci init\n");
 	INITCALL(pci_init);
 #endif
+
+//Main loop here ->just for now:
+//INITCALL(run_main_loop);
+
 #if CONFIG_IS_ENABLED(ARCH_EARLY_INIT_R)
-	INITCALL(arch_early_init_r);
+	//printf("Just before arch early init\n");
+	//INITCALL(arch_early_init_r);
 #endif
+	printf("Just before power init board\n");
 	INITCALL(power_init_board);
 #if CONFIG_IS_ENABLED(MTD_NOR_FLASH)
+	printf("Just before initr flashh\n");
 	INITCALL(initr_flash);
 #endif
 	WATCHDOG_RESET();
 #if CONFIG_IS_ENABLED(PPC) || CONFIG_IS_ENABLED(M68K) || CONFIG_IS_ENABLED(X86)
 	/* initialize higher level parts of CPU like time base and timers */
+	printf("Just before cpu interrupt\n");
 	INITCALL(cpu_init_r);
 #endif
 #if CONFIG_IS_ENABLED(EFI_LOADER)
@@ -714,6 +763,7 @@ static void initcall_run_r(void)
 	INITCALL(initr_onenand);
 #endif
 #if CONFIG_IS_ENABLED(MMC)
+	printf("Just before mmc devices\n");
 	INITCALL(initr_mmc);
 #endif
 #if CONFIG_IS_ENABLED(XEN)
@@ -724,9 +774,11 @@ static void initcall_run_r(void)
 #endif
 	INITCALL(initr_env);
 #if CONFIG_IS_ENABLED(SYS_MALLOC_BOOTPARAMS)
+	printf("Just before malloc boot params\n");
 	INITCALL(initr_malloc_bootparams);
 #endif
 	WATCHDOG_RESET();
+	printf("Just before secondary init\n");
 	INITCALL(cpu_secondary_init_r);
 #if CONFIG_IS_ENABLED(ID_EEPROM)
 	INITCALL(mac_read_from_eeprom);
@@ -744,9 +796,12 @@ static void initcall_run_r(void)
 #if CONFIG_IS_ENABLED(API)
 	INITCALL(api_init);
 #endif
+	printf("Just before console as a device\n");
 	INITCALL(console_init_r);	/* fully init console as a device */
 #if CONFIG_IS_ENABLED(DISPLAY_BOARDINFO_LATE)
+	printf("Just before console announce\n");
 	INITCALL(console_announce_r);
+	printf("Just before show board info\n");
 	INITCALL(show_board_info);
 #endif
 	/* miscellaneous arch-dependent init */
@@ -761,13 +816,16 @@ static void initcall_run_r(void)
 #if CONFIG_IS_ENABLED(CMD_KGDB)
 	INITCALL(kgdb_init);
 #endif
+	printf("Interrupt init function call\n");
 	INITCALL(interrupt_init);
 #if defined(CONFIG_MICROBLAZE) || defined(CONFIG_M68K)
 	INITCALL(timer_init);		/* initialize timer */
 #endif
+	printf("status led and led boot blink\n");
 	INITCALL(initr_status_led);
 	INITCALL(initr_boot_led_blink);
 	/* PPC has a udelay(20) here dating from 2002. Why? */
+
 #if CONFIG_IS_ENABLED(BOARD_LATE_INIT)
 	INITCALL(board_late_init);
 #endif
@@ -775,19 +833,112 @@ static void initcall_run_r(void)
 	INITCALL(pci_ep_init);
 #endif
 #if CONFIG_IS_ENABLED(NET) || CONFIG_IS_ENABLED(NET_LWIP)
+	printf("JUst before watch dog reset call \n");
 	WATCHDOG_RESET();
+	printf("Just before network setting\n");
 	INITCALL(initr_net);
 #endif
 #if CONFIG_IS_ENABLED(POST)
+	printf("Just before post\n");
 	INITCALL(initr_post);
 #endif
 	WATCHDOG_RESET();
+	printf("Just before last stage init\n");
 	INITCALL_EVT(EVT_LAST_STAGE_INIT);
 #if defined(CFG_PRAM)
+	printf("Just before init mem\n");
 	INITCALL(initr_mem);
 #endif
+	printf("Just before leds turn on\n");
 	INITCALL(initr_boot_led_on);
-	INITCALL(run_main_loop);
+	printf("Just before main loop\n");
+
+		printf("UART WORKS till board_init_f ! SP=0x%lx\n", gd->start_addr_sp);  // Should print
+	//gd->flags |= GD_FLG_SKIP_RELOC;
+
+    /* Setup final gd/sp */
+    gd->flags |= GD_FLG_SKIP_RELOC;
+	//set_gd(gd->new_gd);
+
+	//gd->boardf = &boardf;
+
+	// if (gd->flags & GD_FLG_SKIP_RELOC) {
+    //     // Optional: debug print if UART is ready
+    //     // debug("Skipping copy, jumping to board_init_r\n");
+        
+    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
+    // }
+	// if (gd->flags & GD_FLG_SKIP_RELOC) {
+    //     // This sets the REAL GP and REAL SP so the 0x48 crash stops
+    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
+    // }
+
+	// Direct jump to board_init_r (bypasses crt0.S relocate_code)
+	printf("=== Mindgrove: Skipping relocation (OpenSBI@0x90000000)===\n");
+	//board_init_r(gd, 0);
+	//printf("=== Mindgrove: Skipping relocation ===\n");
+	// MINIMAL board_init_r() - bypass full initcall_run_r()
+	printf("Mindgrove: Minimal board_init_r()\n");
+	printf("DRAM:  6 MiB\n");
+	printf("In:    serial\nOut:   serial\nErr:   serial\n");
+	printf("Net:   \n");
+
+	// Jump directly to main_loop() - skip dangerous initcalls!
+	//mem_malloc_init(0x903E0000, 0x8000);  // Init 4MB malloc pool
+	//env_init();
+    gd->env_addr = (ulong)&default_environment[0];
+    gd->env_valid = ENV_VALID;
+
+	env_set("distro_bootcmd", "mmc dev 0; load mmc 0:1 ${fdt_addr_r} /boot/secure_iot.dtb; load mmc 0:1 ${kernel_addr_r} /boot/uImage; bootm ${kernel_addr_r} - ${fdt_addr_r}");
+    env_set("kernel_addr_r", "0x90800000");
+    env_set("fdt_addr_r", "0x907D0000");
+    
+    // Fix DRAM banks (LMB corruption):
+    gd->bd->bi_dram[0].start = 0x90200000;
+    gd->bd->bi_dram[0].size  = 0x600000;
+	//-------------------------------------------------------------------------
+	// specific changes for extended ram
+	//--------------------------------------------------------------------------
+	gd->bd->bi_dram[1].start = 0x80000000;
+	gd->bd->bi_dram[1].size=0x10000000;
+	//--------------------------------------------------------------------------
+	gd->env_valid = 1;
+
+	// 1. Point to your NEW Global Data (High Memory)
+	// gd_t *new_gd_ptr = (gd_t *)0x907DF000; 
+
+	// asm volatile (
+    // "mv gp, %0\n"           // Update GP so gd->dm_root works
+    // : : "r"(new_gd_ptr) : "memory"
+	// );
+
+	// /* CUSTOM MEMORY TEST - PROVES PMP WORKS! */
+    // printf("RAW TEST 0x90200000=0x%lx\n", *(ulong*)0x90200000);
+    // printf("RAW TEST 0x903ddba0=0x%lx\n", *(ulong*)0x903ddba0); 
+
+	//gd->flags |= GD_FLG_RELOC;
+	//gd->flags |= GD_FLG_FULL_MALLOC_INIT;
+	//gd->flags |= GD_FLG_SKIP_RELOC;
+    
+    /* 3. CRITICAL: Populate DRAM banks */
+    // if (!gd->bd->bi_dram[0].size) {
+    //     gd->bd->bi_dram[0].start = 0x90200000;
+    //     gd->bd->bi_dram[0].size  = 0x600000;
+    // }
+	// Force SPI + MMC probe
+	//initr_malloc(); --> I want thiss
+	
+	dm_init_and_scan(true);  // Probe ALL drivers
+	printf("drivers probed\n");
+
+    
+	//mindgrove_sv39_init();
+
+	//pmp_debug();
+	//board_init_r(gd, 0x0);
+	// board_init_r(gd->new_gd, gd->relocaddr);
+	main_loop();
+	//INITCALL(run_main_loop);
 }
 
 void board_init_r(gd_t *new_gd, ulong dest_addr)
@@ -799,6 +950,13 @@ void board_init_r(gd_t *new_gd, ulong dest_addr)
 	 *
 	 * Do the same with log drivers since the memory may not be available.
 	 */
+
+	extern char __bss_start[];
+    extern char __bss_end[];
+    if (__bss_start[0] != 0 || __bss_start[10] != 0) {
+        memset(__bss_start, 0, __bss_end - __bss_start);
+    }
+	
 	gd->flags &= ~(GD_FLG_SERIAL_READY | GD_FLG_LOG_READY);
 
 	/*
@@ -816,6 +974,34 @@ void board_init_r(gd_t *new_gd, ulong dest_addr)
 	gd = new_gd;
 #endif
 	gd->flags &= ~GD_FLG_LOG_READY;
+
+/*
+#if CONFIG_IS_ENABLED(SECURE_IOT_WDT)
+    // 1. Force TIMER first
+	struct udevice *timer_dev;
+    printf("Mindgrove: Init TIMER...\n");
+    uclass_get_device(UCLASS_TIMER, 0, &timer_dev);
+    if (timer_dev)
+        printf("Timer ready: %s\n", timer_dev->name);
+	else{
+		printf("Timer initialization before wdt failed in the setup\n");
+	}
+
+	struct udevice *wdt_dev;
+    int ret;
+    
+    printf("Mindgrove: Forcing WDT init\n");
+    
+    // Force find + probe WDT uclass device #0
+    ret = uclass_get_device(UCLASS_WDT, 0, &wdt_dev);
+    if (ret) {
+        printf("WDT: uclass_get_device failed: %d\n", ret);
+    } else {
+        printf("WDT: Device ready %s\n", wdt_dev->name);
+    }
+#endif
+
+*/
 
 	initcall_run_r();
 

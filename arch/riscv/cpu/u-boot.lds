@@ -8,11 +8,14 @@ OUTPUT_ARCH("riscv")
 ENTRY(_start)
 
 SECTIONS
-{
+{   
+    . = 0x90200000; 
+	/* Set the location counter to your CONFIG_TEXT_BASE (0x90200000) */
 	. = ALIGN(4);
-	__image_copy_start = ADDR(.text);
+	__image_copy_start = .;
 	.text : {
 		arch/riscv/cpu/start.o	(.text)
+		*(.text*)
 	}
 
 	/* This needs to come before *(.text*) */
@@ -33,9 +36,16 @@ SECTIONS
 
 	. = ALIGN(4);
 	.data : {
+		__data_start = .;       /* start of .data in RAM */
 		*(.data*)
+		. = ALIGN(8);
+		__data_end = .;
+		/* 
+		 * MANDATORY: Define the Global Pointer symbol.
+		 * This ensures 'gp' points to writable RAM in U-Boot's space.
+		 */
+		__global_pointer$ = . + 0x800;
 	}
-	. = ALIGN(4);
 
 	.got : {
 		__got_start = .;

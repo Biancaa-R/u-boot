@@ -18,11 +18,11 @@
 int spl_boot_device(void)
 {
     /* Return your boot device for SPL */
-    return BOOT_DEVICE_FLASH; // or BOOT_DEVICE_MMC later
+    return BOOT_DEVICE_RAM; // or BOOT_DEVICE_MMC later
 }
 
 /* Optional: stub for timer fallback if SPL doesn't use timers */
-ulong timer_timebase_fallback(void)
-{
-    return 1000000; // dummy 1 MHz timebase
-}
+// ulong timer_timebase_fallback(void)
+// {
+//     return 1000000; // dummy 1 MHz timebase
+// }

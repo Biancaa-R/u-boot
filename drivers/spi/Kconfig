@@ -666,4 +666,19 @@ config SYNQUACER_SPI
 	  be used to access the SPI interface and SPI NOR flash on platforms
 	  embedding this HS-SPI IP core.
 
+config SPI_SHAKTI
+	bool "Shakti SPI driver"
+	help
+	  This driver support Shakti SPI IP. If unsure say N.
+	  Enable the Shakti SPI controller driver.
+	
+	  The Shakti SPI controller driver is found on various Shakti SoCs.
+
+config SECURE_IOT_SPI
+	bool "Mindgrove SPI controller driver"
+	depends on DM_SPI && RISCV
+	help
+	  Enable the Mindgrove SPI controller driver. This driver provides
+	  support for SPI controllers found in Mindgrove RISC-V SoCs.
+	  
 endif # menu "SPI Support"

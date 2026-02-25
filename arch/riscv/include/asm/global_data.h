@@ -68,13 +68,24 @@ static inline gd_t *get_gd(void)
 
 #endif
 
+// static inline void set_gd(gd_t *gd_ptr)
+// {
+// #ifdef CONFIG_64BIT
+// 	asm volatile("ld gp, %0\n" : : "m"(gd_ptr));
+// #else
+// 	asm volatile("lw gp, %0\n" : : "m"(gd_ptr));
+// #endif
+// }
+
 static inline void set_gd(gd_t *gd_ptr)
 {
-#ifdef CONFIG_64BIT
-	asm volatile("ld gp, %0\n" : : "m"(gd_ptr));
-#else
-	asm volatile("lw gp, %0\n" : : "m"(gd_ptr));
-#endif
+    asm volatile (
+        "mv gp, %0"
+        :
+        : "r"(gd_ptr)
+        : "gp", "memory"
+    );
 }
+
 
 #endif /* __ASM_GBL_DATA_H */

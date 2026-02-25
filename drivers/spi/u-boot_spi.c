@@ -1,8 +1,12 @@
-#include <common.h>
+//#include <common.h>
 #include <dm.h>
 #include "spi.h"
 #include <linux/errno.h>
 #include "secure_iot.h"
+#include <asm/io.h>      // readl/writel
+#include <linux/delay.h> // cpu_relax
+#include <spi.h>
+
 
 //SSPIx Clock Control Register
 #define SPI_CLK_POLARITY(x)   (x<<0)
@@ -46,15 +50,15 @@
 #define SPI_TX_30             (1<<7)
 #define SPI_TX_FULL           (1<<8)
 
-#define SPI_RX_EMPTY          (1<<9)
-#define SPI_RX_DUAL           (1<<10)
-#define SPI_RX_QUAD           (1<<11)
-#define SPI_RX_OCTAL          (1<<12)
-#define SPI_RX_HALF           (1<<13)
-#define SPI_RX_24             (1<<14)
-#define SPI_RX_28             (1<<15)
-#define SPI_RX_30             (1<<16)
-#define SPI_RX_FULL           (1<<17)
+// #define SPI_RX_EMPTY          (1<<9)
+// #define SPI_RX_DUAL           (1<<10)
+// #define SPI_RX_QUAD           (1<<11)
+// #define SPI_RX_OCTAL          (1<<12)
+// #define SPI_RX_HALF           (1<<13)
+// #define SPI_RX_24             (1<<14)
+// #define SPI_RX_28             (1<<15)
+// #define SPI_RX_30             (1<<16)
+// #define SPI_RX_FULL           (1<<17)
 
 //SSPIx Interrupt Enable Register
 #define SPI_TX_EMPTY_INTR_EN    (1<<0)
@@ -67,16 +71,16 @@
 #define SPI_TX_30_INTR_EN       (1<<7)
 #define SPI_TX_FULL_INTR_EN     (1<<8)
 
-#define SPI_RX_EMPTY_INTR_EN    (1<<9)
-#define SPI_RX_DUAL_INTR_EN     (1<<10)
-#define SPI_RX_QUAD_INTR_EN     (1<<11)
-#define SPI_RX_OCTAL_INTR_EN    (1<<12)
-#define SPI_RX_HALF_INTR_EN     (1<<13)
-#define SPI_RX_24_INTR_EN       (1<<14)
-#define SPI_RX_28_INTR_EN       (1<<15)
-#define SPI_RX_30_INTR_EN       (1<<16)
-#define SPI_RX_FULL_INTR_EN     (1<<17)
-#define SPI_RX_OVERRUN_INTR_EN  (1<<18)
+// #define SPI_RX_EMPTY_INTR_EN    (1<<9)
+// #define SPI_RX_DUAL_INTR_EN     (1<<10)
+// #define SPI_RX_QUAD_INTR_EN     (1<<11)
+// #define SPI_RX_OCTAL_INTR_EN    (1<<12)
+// #define SPI_RX_HALF_INTR_EN     (1<<13)
+// #define SPI_RX_24_INTR_EN       (1<<14)
+// #define SPI_RX_28_INTR_EN       (1<<15)
+// #define SPI_RX_30_INTR_EN       (1<<16)
+// #define SPI_RX_FULL_INTR_EN     (1<<17)
+// #define SPI_RX_OVERRUN_INTR_EN  (1<<18)
 
 // SSPIx NCS Control Register
 #define SPI_NCS_SELECT(x)	(x<<0)
@@ -85,7 +89,7 @@ SPI_Type *sspi_instance[SSPI_MAX_COUNT];
 
 /* Device private data */
 struct mindgrove_spi_priv {
-    //void __iomem *base;
+    void __iomem *base;
     SPI_Type *regs[SSPI_MAX_COUNT];
     uint freq_hz;
     uint mode;
@@ -147,6 +151,7 @@ int SPI_CTRL_Config(SPI_Config_t *config){
     out_en = SPI_OUT_EN_MISO;
     //slave gives the output
   }
+  return 0;
 }
 
 
