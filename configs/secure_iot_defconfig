@@ -5,7 +5,7 @@ CONFIG_64BIT=y
 CONFIG_LINKER_RELAXATION=n
 #CONFIG_SYS_MALLOC_LEN=0x800000
 #CONFIG_SYS_MALLOC_LEN=0x20000   
-CONFIG_SYS_MALLOC_F_LEN=0x800000
+CONFIG_SYS_MALLOC_F_LEN=0x4000
 # 128 KB
 #later gets overridden in code for 800KB in board_init_r function call
 CONFIG_HAS_CUSTOM_SYS_INIT_SP_ADDR=y
@@ -206,7 +206,7 @@ CONFIG_LINKER_RELAXATION=n
 #CONFIG_ENV_IS_NOWHERE=y
 # CONFIG_ENV_SPI_FLASH=n          # Disable flash env
 #check if this is okay--------------------------------->
-CONFIG_SYS_MALLOC_LEN=0x800000    # Bigger malloc for env
+CONFIG_SYS_MALLOC_LEN=0x4000    # Bigger malloc for env
 
 CONFIG_RISCV_SMODE=y
 #CONFIG_RISCV_MMODE=y
@@ -275,7 +275,7 @@ CONFIG_RISCV_SBI_TIMER=y
 # # In defconfig
 # CONFIG_RISCV_TIMER=y
 # CONFIG_TIMER=y
-CONFIG_DM_TIMER=y
+#CONFIG_DM_TIMER=y
 # CONFIG_TIMER_CLINT=y      # For riscv,clint0
 # CONFIG_SYS_TIMER_RATE=32768  # Your timebase-frequency
 # # CONFIG_CLKTREE=y

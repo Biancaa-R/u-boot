@@ -34,6 +34,32 @@ __weak void board_quiesce_devices(void)
  *
  * @fake: non-zero to do everything except actually boot
  */
+
+static int announce_and_cleanup_new(struct bootm_info *bmi, int argc, ...)
+{
+    printf("=== Mindgrove PSRAM Debug ===\n");
+    printf("Kernel addr:  0x%lx\n", (ulong)bmi->addr_img);
+    printf("FDT config:   %s\n", bmi->conf_fdt ? bmi->conf_fdt : "none");
+    printf("Cmd:          %s\n", bmi->cmd_name);
+    printf("Boot args:    %d\n", bmi->argc);
+    printf("PSRAM ready, jumping...\n");
+    printf("Starting kernel...\n\n");
+    
+    return 0;
+}
+
+int cleanup_before_linux(void)
+{
+    /* * Temporary bypass:
+     * We skip the generic interrupt/cache cleanup because 
+     * it is hitting restricted CSRs or memory regions.
+     */
+    printf("Mindgrove: Skipping dangerous cleanup...\n");
+    return 0;
+}
+
+/*temporary relief*/
+
 static void announce_and_cleanup(int fake)
 {
 	printf("\nStarting kernel ...%s\n\n", fake ?
@@ -47,19 +73,19 @@ static void announce_and_cleanup(int fake)
 	printf("Just before bootstage report\n");
 	bootstage_report();
 #endif
-	printf("Just before board quiesce devices\n");
-	board_quiesce_devices();
+	// printf("Just before board quiesce devices\n");
+	// board_quiesce_devices();
 
 	/*
 	 * Call remove function of all devices with a removal flag set.
 	 * This may be useful for last-stage operations, like cancelling
 	 * of DMA operation or releasing device internal buffers.
 	 */
-	printf("Just before dm remove devices active\n");
-	dm_remove_devices_active();
-	asm volatile("ebreak");
+	// printf("Just before dm remove devices active\n");
+	// dm_remove_devices_active();
+	// asm volatile("ebreak");
 	printf("Just before cleanup linux\n");
-	asm volatile("ebreak");
+	// asm volatile("ebreak");
 	cleanup_before_linux();
 }
 
