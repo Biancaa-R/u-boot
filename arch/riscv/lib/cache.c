@@ -100,6 +100,7 @@ __weak void invalidate_icache_range(unsigned long start, unsigned long end)
 	 * RISC-V does not have an instruction for invalidating parts of the
 	 * instruction cache. Invalidate all of it instead.
 	 */
+	printf("Just before icache (invalidate) all fence\n");
 	invalidate_icache_all();
 }
 
@@ -110,7 +111,9 @@ __weak void invalidate_dcache_range(unsigned long start, unsigned long end)
 
 void cache_flush(void)
 {
+	printf("Just before icache (invalidate) all fence\n");
 	invalidate_icache_all();
+	printf("Weak function declaration\n");
 	flush_dcache_all();
 }
 

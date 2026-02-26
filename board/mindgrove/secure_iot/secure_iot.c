@@ -27,23 +27,25 @@
 
 //ram change issue
 //--------------------------------------------
-#define CFG_NR_DRAM_BANKS 2
-#define CGF_MAX_MEM_MMAP 2
+#define CFG_NR_DRAM_BANKS 1
+#define CGF_MAX_MEM_MMAP 1
 //----------------------------------------------
 
 #define CFG_SYS_INIT_RAM_ADDR  0x80000000
-#define CFG_SYS_INIT_RAM_SIZE  0x00020000  
+#define CFG_SYS_INIT_RAM_SIZE  0x10800000  
 
-#define CFG_SYS_SDRAM_BASE  0x90200000
-#define CFG_SYS_SDRAM_SIZE  0x0600000   /* example: 8MB */
+#define CFG_SYS_SDRAM_BASE  0x80000000  //small change for now
+#define CFG_SYS_SDRAM_SIZE  0x10800000   /* example: 8MB */
+#define CFG_SYS_SDRAM_BASE_PS  0x90000000  //small change for now
+#define CFG_SYS_SDRAM_SIZE_PS  0x0800000   /* example: 8MB */
 //Actually there is only 6 MB left
 
 //#define CFG_SYS_INIT_SP_ADDR (CFG_SYS_SDRAM_BASE + 0x100000)
-#define CFG_SYS_INIT_SP_ADDR (CFG_SYS_SDRAM_BASE+CFG_SYS_SDRAM_SIZE- 0x1000)
+#define CFG_SYS_INIT_SP_ADDR (CFG_SYS_SDRAM_BASE_PS+CFG_SYS_SDRAM_SIZE_PS- 0x1000)
 //In other words where u-boot starts execution -> we dont care about the end address.
 
 #define INIT_RAM_END (CFG_SYS_INIT_RAM_ADDR + CFG_SYS_INIT_RAM_SIZE - 240)
-#define CFG_SYS_MALLOC_F_LEN (64 * 1024)
+//#define CFG_SYS_MALLOC_F_LEN (64 * 1024)
 
 #define DEBUG
 #define CONFIG_LOGLEVEL 7
@@ -179,8 +181,8 @@ int board_init(void)
 
     
     // Mindgrove Secure IoT specific hardware init here if any
-    struct udevice *dev;
-    int ret;
+    // struct udevice *dev;
+    // int ret;
 
     /*
     // This forces U-Boot to find and start the timer
@@ -226,8 +228,8 @@ int dram_init_banksize(void)
     gd->bd->bi_dram[0].size = gd->ram_size;
 
     //Incase of full ram usage
-    gd->bd->bi_dram[1].start =0x80000000;
-    gd->bd->bi_dram[1].size = 0x10000000;
+    // gd->bd->bi_dram[1].start =0x80000000;
+    // gd->bd->bi_dram[1].size = 0x10000000;
 
     return 0;
 }

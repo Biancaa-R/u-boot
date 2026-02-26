@@ -40,12 +40,14 @@ static void announce_and_cleanup(int fake)
 		"(fake run for tracing)" : "");
 	bootstage_mark_name(BOOTSTAGE_ID_BOOTM_HANDOFF, "start_kernel");
 #ifdef CONFIG_BOOTSTAGE_FDT
+	printf("Just before fdt add report\n");
 	bootstage_fdt_add_report();
 #endif
 #if CONFIG_IS_ENABLED(BOOTSTAGE_REPORT)
+	printf("Just before bootstage report\n");
 	bootstage_report();
 #endif
-
+	printf("Just before board quiesce devices\n");
 	board_quiesce_devices();
 
 	/*
@@ -53,8 +55,11 @@ static void announce_and_cleanup(int fake)
 	 * This may be useful for last-stage operations, like cancelling
 	 * of DMA operation or releasing device internal buffers.
 	 */
+	printf("Just before dm remove devices active\n");
 	dm_remove_devices_active();
-
+	asm volatile("ebreak");
+	printf("Just before cleanup linux\n");
+	asm volatile("ebreak");
 	cleanup_before_linux();
 }
 

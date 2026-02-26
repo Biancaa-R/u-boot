@@ -46,12 +46,12 @@
         };
     };
 
-    psram@90000000 {
+    memory@90000000 {
     device_type = "memory"; 
     reg = <0x0 0x90000000 0x0 0x800000>;
     };
 
-    memory@80000000 {
+    ram@80000000 {
         device_type = "memory";
         reg = <0x0 0x80000000 0x0 0x10000000>;
     };
@@ -111,9 +111,9 @@
             };
         };
         
-        spi0: spi@20200 {
+        spi0: spi@20000 {
         compatible = "mindgrove,spi";
-        reg = <0x20200 0x100>;
+        reg = <0x20000 0x100>;
         status = "okay";
         clocks = <&osc>;
         mindgrove,max-bits-per-word = <8>;

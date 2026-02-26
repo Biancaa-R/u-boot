@@ -15,12 +15,12 @@
 // #define CFG_SYS_INIT_RAM_ADDR  0x90280000
 // #define CFG_SYS_INIT_RAM_SIZE  0x00010000   /* 64 KB */
 
-#define CFG_SYS_SDRAM_BASE  0x90200000
-#define CFG_SYS_SDRAM_SIZE  0x0600000   /* example: 8MB */
+#define CFG_SYS_SDRAM_BASE  0x80000000
+#define CFG_SYS_SDRAM_SIZE  0x10800000   /* example: 8MB */
 
 //#define CFG_SYS_INIT_SP_ADDR (CFG_SYS_SDRAM_BASE + 0x100000)
-#define CFG_SYS_INIT_SP_ADDR \
-    (CFG_SYS_SDRAM_BASE + CFG_SYS_SDRAM_SIZE - 0x1000)
+// #define CFG_SYS_INIT_SP_ADDR \
+//     (CFG_SYS_SDRAM_BASE + CFG_SYS_SDRAM_SIZE - 0x1000)
 
 //In other words where u-boot starts execution -> we dont care about the end address.
 

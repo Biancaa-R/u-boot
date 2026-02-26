@@ -281,8 +281,11 @@ CONFIG_DM_TIMER=y
 # # CONFIG_CLKTREE=y
 
 #adding dram initialization configurations just in case:
-CONFIG_NR_DRAM_BANKS=2
-CONFIG_MAX_MEM_MMAP=2
+# CONFIG_NR_DRAM_BANKS=2
+# CONFIG_MAX_MEM_MMAP=2
+#having DRAM initialization as 1 long memory:
+CONFIG_NR_DRAM_BANKS=1
+#Doesnt work as the base somehow points to psram start and jumps to addresses of the range AO million.
 
 CONFIG_SERIAL_EARLYCON_RISCV_SBI=y
 
@@ -300,3 +303,6 @@ CONFIG_FS_FAT_DEBUG=n
 CONFIG_LOG=n
 CONFIG_LOG_DEBUG=n
 CONFIG_LOG_DEFAULT_LEVEL=4  
+
+#boot logic:
+CONFIG_CMD_BOOTI=y

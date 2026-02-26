@@ -894,13 +894,13 @@ static void initcall_run_r(void)
     env_set("fdt_addr_r", "0x907D0000");
     
     // Fix DRAM banks (LMB corruption):
-    gd->bd->bi_dram[0].start = 0x90200000;
-    gd->bd->bi_dram[0].size  = 0x600000;
+    // gd->bd->bi_dram[0].start = 0x90200000;
+    // gd->bd->bi_dram[0].size  = 0x600000;
 	//-------------------------------------------------------------------------
 	// specific changes for extended ram
 	//--------------------------------------------------------------------------
 	gd->bd->bi_dram[1].start = 0x80000000;
-	gd->bd->bi_dram[1].size=0x10000000;
+	gd->bd->bi_dram[1].size=0x10800000;
 	//--------------------------------------------------------------------------
 	gd->env_valid = 1;
 

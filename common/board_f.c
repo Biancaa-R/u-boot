@@ -808,7 +808,7 @@ static int jump_to_copy(void)
 		asm volatile ("mv s0, sp");
 		memcpy(new_gd_ptr, (void *)gd, sizeof(gd_t));
         new_gd_ptr->new_gd = new_gd_ptr;
-        new_gd_ptr->relocaddr = 0x90200000;
+        new_gd_ptr->relocaddr = 0x80200000;
         new_gd_ptr->reloc_off = 0;
 
 		asm volatile (
