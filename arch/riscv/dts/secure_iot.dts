@@ -14,11 +14,23 @@
         serial0 = &uart0;
     };
     chosen {
-        stdout-path = &uart0;
+        stdout-path = "serial0:115200n8";
+        bootargs = "earlycon=sbi console=ttyLS0,115200n8 root=/dev/mmcblk0p2 rw rootwait";
             
         opensbi_config: config {    
         compatible = "opensbi,config";
-        cold-boot-harts = <0>;   
+        cold-boot-harts = <&CPU0>;   
+        };
+    };
+
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+
+        firmware_res: memory@90000000 {
+            reg = <0x0 0x90000000 0x0 0x00800000>;
+            no-map;
         };
     };
 
@@ -44,11 +56,6 @@
                 compatible = "riscv,cpu-intc";
             };
         };
-    };
-
-    memory@90000000 {
-    device_type = "memory"; 
-    reg = <0x0 0x90000000 0x0 0x800000>;
     };
 
     ram@80000000 {
@@ -160,6 +167,8 @@
         reg = <0x11300 0x1000>;
         status = "okay";
         clocks = <&osc>;
+        interrupt-parent = <&plic0>;
+        interrupts = <53 1>;
         clock-frequency = <30000000>;
         current-speed = <115200>;
         u-boot,dm-pre-reloc;
