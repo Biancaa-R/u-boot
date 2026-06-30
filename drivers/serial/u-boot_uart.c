@@ -62,9 +62,6 @@ struct mindgrove_uart_priv {
     unsigned int baudrate;
 };
 
-//mindgrove_uart_priv.regs=UART0;
-//volatile UART_Type *uart_instance;
-//only uart0 is sufficient
 
 /* Compute baud divisor */
 static inline uint16_t mindgrove_uart_baud_div(unsigned long clk, unsigned int baud)
@@ -118,22 +115,9 @@ static uint8_t UART_init(struct udevice *dev,UART_Config_t *uart_config)
 	}
 	printf("\nUART%d Initialized..", uart_config->uart_num);
 		
-    /* Configure baudrate */
-    //writel(mindgrove_uart_baud_div(priv->clk_rate, priv->baudrate), &regs->BAUD_REG);
-    //UART_Set_Baudrate(uart_config);
-    //UART_Config(uart_config);
     return SUCCESS;
 }
 
-/* Put character */
-// static void mindgrove_uart_putc(const char ch)
-// {
-// 	while(((UART_Type*)(0x11300))->STATUS_REG & STS_TX_FULL);
-
-// 	((UART_Type*)(0x11300))->TX_REG.data_8 = ch;
-
-// 	//return SUCCESS;
-// }
 
 static int mindgrove_uart_putc(struct udevice *dev, const char ch){
     struct mindgrove_uart_priv *priv= dev_get_priv(dev);
@@ -142,12 +126,7 @@ static int mindgrove_uart_putc(struct udevice *dev, const char ch){
     regs->TX_REG.data_8=ch;
     return 0;
 }
-/* Get character */
-// static int mindgrove_uart_getc()
-// {
-//     while((((UART_Type*)(0x11300))->STATUS_REG & STS_RX_NOT_EMPTY) == 0);
-// 	return (((UART_Type*)(0x11300))->RX_REG.data_8);
-// }
+
 
 static int mindgrove_uart_getc(struct udevice *dev)
 {
@@ -175,15 +154,6 @@ static int mindgrove_uart_pending(struct udevice *dev, bool input)
 }
 
 
-/* Set baud rate */
-// static int mindgrove_uart_setbrg(struct udevice *dev, int baudrate,UART_Config_t *uart_config)
-// {
-//     struct mindgrove_uart_priv *priv = dev_get_priv(dev);
-//     priv->baudrate = baudrate;
-//     UART_Set_Baudrate(uart_config);
-//     return mindgrove_uart_init(priv);
-// }
-
 static int mindgrove_uart_setbrg(struct udevice *dev, int baudrate)
 {
     struct mindgrove_uart_priv *priv = dev_get_priv(dev);
@@ -205,31 +175,11 @@ static int mindgrove_uart_probe(struct udevice *dev)
     //fdt_addr_t addr; //Gotten from the flattened device tree
     int ret;
 
-    /* Get base address from device tree */
-    //addr = dev_read_addr(dev);
-    // phys_addr_t addr = dev_read_addr(dev);
-    // if (addr == FDT_ADDR_T_NONE){
-    // //include/libfdt_env.h or sometimes: include/fdt_support.h
-    //     //return dev_err_probe(dev, -EINVAL, "Failed to get base address\n");
-    //     //This definition is only for the linux kernel not for the u-boot source.
-    //     //dev_err(dev, "Failed to get base address\n");
-    //     //fuck this shit
-    //     return -EINVAL;
-    // }
-
-    // spi->base = (void *)(ulong)dev_remap_addr(bus);
-	// if (!spi->base)
-	// 	return -ENODEV;
-
     priv->regs = (volatile void *)devfdt_get_addr(dev);
     if (!priv->regs)
 		return -ENODEV;
-    //priv->regs = map_sysmem(addr, sizeof(UART_Type));
     printf("UART base virt=%p\n", priv->regs);
 
-    //priv->regs = (UART_Type *)addr;
-    //or this is better?
-    //priv->regs=UART0;
 
     /* Optional: get clock */
     ret = clk_get_by_index(dev, 0, &clk);
@@ -258,8 +208,6 @@ static int mindgrove_uart_probe(struct udevice *dev)
     /* Initialize hardware */
     UART_init(dev, &cfg);
 
-    //dev_info(dev, "Mindgrove UART%d at 0x%lx, baud %u\n",
-             //cfg.uart_num, (ulong)addr, priv->baudrate);
 
     printf("Initialization of uart is done with probe\n");
     printf("Life is hard , Mindgrove is bad ,I am sad\n");

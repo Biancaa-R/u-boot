@@ -53,22 +53,6 @@
 #define MINDGROVE_SPI_CTRL_MISO_OUTEN ((uint32_t)1UL << 24)
 #define MINDGROVE_SPI_CTRL_MOSI_OUTEN ((uint32_t)1UL << 25)
 
-// #define MINDGROVE_SPI_CTRL_SLAVE_MODE	         BIT(0)
-// #define MINDGROVE_SPI_CTRL_EN			         BIT(1)
-// #define MINDGROVE_SPI_CTRL_LSBFIRST		         BIT(2)
-// #define  MINDGROVE_SPI_CTRL_RX_FLUSH(x)          ((x) << 3)
-// // #define MINDGROVE_SPI_CTRL_RX_FLUSH		         BIT(3)
-// #define MINDGROVE_SPI_CTRL_COMM_MODE_SHIFT	    4
-// #define MINDGROVE_SPI_CTRL_COMM_MODE_MASK	    GENMASK(5, 4)
-// #define MINDGROVE_SPI_CTRL_TOTAL_BIT_TX_SHIFT	6
-// #define MINDGROVE_SPI_CTRL_TOTAL_BIT_TX_MASK	GENMASK(13, 6)
-// #define MINDGROVE_SPI_CTRL_TOTAL_BIT_RX_SHIFT	14
-// #define MINDGROVE_SPI_CTRL_TOTAL_BIT_RX_MASK	GENMASK(21, 14)
-// #define MINDGROVE_SPI_CTRL_SCLK_OUTEN		    BIT(22)
-// #define MINDGROVE_SPI_CTRL_NCS_OUTEN		    BIT(23)
-// #define MINDGROVE_SPI_CTRL_MISO_OUTEN		    BIT(24)
-// #define MINDGROVE_SPI_CTRL_MOSI_OUTEN		    BIT(25)
-
 /* CLK_CTRL register bit definitions */
 #define MINDGROVE_SPI_CLK_CTRL_POLARITY BIT(0)
 #define MINDGROVE_SPI_CLK_CTRL_PHASE BIT(1)
@@ -202,14 +186,6 @@ static int mindgrove_spi_xfer(struct udevice *dev, unsigned int bitlen,
 
 	mindgrove_spi_prep(spi);
 
-	// printk(KERN_ALERT "[MG-INFO] The mode is %x\n\r",spi->comm_mode);
-	// printk(KERN_ALERT "[MG-INFO] The length in bits: %d, bytes: %d\n\r", bitlen, remaining_len);
-	// printk(KERN_ALERT "[MG-INFO] The Communication Control Register has the following value : %x\n\r",readl(spi->base + MINDGROVE_SPI_REG_CTRL));
-	// printk(KERN_ALERT "[MG-INFO] The Clock Control Register has the following value : %x\n\r",readl(spi->base + MINDGROVE_SPI_REG_CLK_CTRL));
-	// printk(KERN_ALERT "[MG-INFO] The FIFO Status Register has the following value : %x\n\r",readl(spi->base + MINDGROVE_SPI_REG_FIFO_STATUS));
-	// printk(KERN_ALERT "[MG-INFO] The Communication Status Register has the following value : %x\n\r",readw(spi->base + MINDGROVE_SPI_REG_COMM_STATUS));
-	// printk(KERN_ALERT "Entering the loop.\n\r");
-
 	if (flags & SPI_XFER_BEGIN)
 	{
 		// ret = mindgrove_spi_cs_control(spi, slave_plat, NCS_ENABLE);
@@ -238,7 +214,7 @@ static int mindgrove_spi_xfer(struct udevice *dev, unsigned int bitlen,
 		} while (fifo_status & MINDGROVE_SPI_FIFO_STATUS_RX_EMPTY);
 
 		rx_ptr[nword] = readb(spi->base + MINDGROVE_SPI_REG_RX);
-		// printk(KERN_ALERT "Received the data: 0x%x\n\r", rx_ptr[nword]);
+
 	}
 
 	/* Wait for completion */

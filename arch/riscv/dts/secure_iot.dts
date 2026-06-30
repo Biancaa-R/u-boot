@@ -45,7 +45,7 @@
             reg = <0>;
             status = "okay";
             compatible = "mindgrove,c-class", "riscv";
-            riscv,isa = "rv64imafdc";
+            riscv,isa = "rv64imafd";
             mmu-type = "riscv,sv39";
             clock-frequency = <30000000>;
             phandle = <1>;
@@ -74,7 +74,7 @@
         #address-cells = <1>;
         #size-cells = <1>;
         compatible = "mindgrove,secure-iot-soc", "simple-bus";
-        ranges = <0x0 0x0 0x0 0x8000000>;
+        ranges = <0x0 0x0 0x0 0xf000000>;
         u-boot,dm-pre-reloc;
 
         osc: oscillator {
@@ -91,7 +91,7 @@
             u-boot,dm-pre-reloc;
         };
 
-        plic@c000000 {
+        plic0: plic@c000000 {
             compatible = "riscv,plic0";
             interrupt-controller;
             #interrupt-cells = <2>;

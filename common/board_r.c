@@ -618,20 +618,12 @@ static void initcall_run_r(void)
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
 	printf("Conrol in initcall_run_r function execution\n");
-	// unsigned long mstatus_val;
-	// asm volatile("csrr %0, mstatus" : "=r"(mstatus_val));
-	// if ((mstatus_val & 0x1800) == 0) {
-    //  printf("CRITICAL: We have dropped to User Mode!\n");
-	// }
 	printf("Just before trace\n");
 	INITCALL(initr_trace);
-	//INITCALL(initr_reloc);
 	printf("Just before event\n");
 	INITCALL(event_init);
 	/* TODO: could x86/PPC have this also perhaps? */
 #if CONFIG_IS_ENABLED(ARM) || CONFIG_IS_ENABLED(RISCV)
-	// printf("Just before caches\n");
-	// INITCALL(initr_caches);
 	/* Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
 	 *	 A temporary mapping of IFC high region is since removed,
 	 *	 so environmental variables in NOR flash is not available
@@ -854,38 +846,14 @@ static void initcall_run_r(void)
 	printf("Just before main loop\n");
 
 		printf("UART WORKS till board_init_f ! SP=0x%lx\n", gd->start_addr_sp);  // Should print
-	//gd->flags |= GD_FLG_SKIP_RELOC;
 
     /* Setup final gd/sp */
     gd->flags |= GD_FLG_SKIP_RELOC;
-	//set_gd(gd->new_gd);
-
-	//gd->boardf = &boardf;
-
-	// if (gd->flags & GD_FLG_SKIP_RELOC) {
-    //     // Optional: debug print if UART is ready
-    //     // debug("Skipping copy, jumping to board_init_r\n");
-        
-    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
-    // }
-	// if (gd->flags & GD_FLG_SKIP_RELOC) {
-    //     // This sets the REAL GP and REAL SP so the 0x48 crash stops
-    //     relocate_code(gd->start_addr_sp, (gd_t *)gd, gd->relocaddr);
-    // }
-
-	// Direct jump to board_init_r (bypasses crt0.S relocate_code)
 	printf("=== Mindgrove: Skipping relocation (OpenSBI@0x90000000)===\n");
-	//board_init_r(gd, 0);
-	//printf("=== Mindgrove: Skipping relocation ===\n");
-	// MINIMAL board_init_r() - bypass full initcall_run_r()
 	printf("Mindgrove: Minimal board_init_r()\n");
 	printf("DRAM:  6 MiB\n");
 	printf("In:    serial\nOut:   serial\nErr:   serial\n");
 	printf("Net:   \n");
-
-	// Jump directly to main_loop() - skip dangerous initcalls!
-	//mem_malloc_init(0x903E0000, 0x8000);  // Init 4MB malloc pool
-	//env_init();
     gd->env_addr = (ulong)&default_environment[0];
     gd->env_valid = ENV_VALID;
 
@@ -893,9 +861,6 @@ static void initcall_run_r(void)
     env_set("kernel_addr_r", "0x90800000");
     env_set("fdt_addr_r", "0x907D0000");
     
-    // Fix DRAM banks (LMB corruption):
-    // gd->bd->bi_dram[0].start = 0x90200000;
-    // gd->bd->bi_dram[0].size  = 0x600000;
 	//-------------------------------------------------------------------------
 	// specific changes for extended ram
 	//--------------------------------------------------------------------------
@@ -903,42 +868,11 @@ static void initcall_run_r(void)
 	gd->bd->bi_dram[1].size=0x10800000;
 	//--------------------------------------------------------------------------
 	gd->env_valid = 1;
-
-	// 1. Point to your NEW Global Data (High Memory)
-	// gd_t *new_gd_ptr = (gd_t *)0x907DF000; 
-
-	// asm volatile (
-    // "mv gp, %0\n"           // Update GP so gd->dm_root works
-    // : : "r"(new_gd_ptr) : "memory"
-	// );
-
-	// /* CUSTOM MEMORY TEST - PROVES PMP WORKS! */
-    // printf("RAW TEST 0x90200000=0x%lx\n", *(ulong*)0x90200000);
-    // printf("RAW TEST 0x903ddba0=0x%lx\n", *(ulong*)0x903ddba0); 
-
-	//gd->flags |= GD_FLG_RELOC;
-	//gd->flags |= GD_FLG_FULL_MALLOC_INIT;
-	//gd->flags |= GD_FLG_SKIP_RELOC;
-    
-    /* 3. CRITICAL: Populate DRAM banks */
-    // if (!gd->bd->bi_dram[0].size) {
-    //     gd->bd->bi_dram[0].start = 0x90200000;
-    //     gd->bd->bi_dram[0].size  = 0x600000;
-    // }
-	// Force SPI + MMC probe
-	//initr_malloc(); --> I want thiss
 	
 	dm_init_and_scan(true);  // Probe ALL drivers
 	printf("drivers probed\n");
 
-    
-	//mindgrove_sv39_init();
-
-	//pmp_debug();
-	//board_init_r(gd, 0x0);
-	// board_init_r(gd->new_gd, gd->relocaddr);
 	main_loop();
-	//INITCALL(run_main_loop);
 }
 
 void board_init_r(gd_t *new_gd, ulong dest_addr)

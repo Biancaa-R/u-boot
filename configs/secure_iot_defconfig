@@ -306,3 +306,5 @@ CONFIG_LOG_DEFAULT_LEVEL=4
 
 #boot logic:
 CONFIG_CMD_BOOTI=y
+
+# CONFIG_SBI is not set

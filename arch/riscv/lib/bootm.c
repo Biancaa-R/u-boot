@@ -83,9 +83,8 @@ static void announce_and_cleanup(int fake)
 	 */
 	// printf("Just before dm remove devices active\n");
 	// dm_remove_devices_active();
-	// asm volatile("ebreak");
 	printf("Just before cleanup linux\n");
-	// asm volatile("ebreak");
+
 	cleanup_before_linux();
 }
 

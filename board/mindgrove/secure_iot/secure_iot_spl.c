@@ -1,7 +1,9 @@
-// board/mindgrove/secure_iot/secure_iot_spl.c
+/* SPDX-License-Identifier: GPL-2.0+ */
+/*
+ * Mindgrove Secure IoT Board Header
+ * Author : Biancaa Ramesh <biancaa2210329@ssn.edu.in>
+ */
 
-// #include <common.h>
-// #include <spl.h>
 #include <asm/u-boot.h>
 #include <init.h>
 #include <asm/io.h>

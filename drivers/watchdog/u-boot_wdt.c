@@ -89,16 +89,6 @@ static int mindgrove_wdt_start(struct udevice *dev, u64 timeout_ms, ulong flags)
     return 0;
 }
 
-/*Initial setting of u64 clock_rate;
-if (clk_get_rate(&priv->clk, &clock_rate))
-
-replaced by the function call:
-ulong clock_rate = clk_get_rate(&priv->clk);
-if (!clock_rate)  // 0 means error/invalid 
-
-Due to the number of passed input arguments to the function.
-*/
-
 /* Reset (kick) the watchdog - restart timeout */
 static int mindgrove_wdt_reset(struct udevice *dev)
 {
@@ -108,48 +98,9 @@ static int mindgrove_wdt_reset(struct udevice *dev)
     return mindgrove_wdt_start(dev, 5000, 0); /* 5s default */
 }
 
-/* Probe function - proper resource mapping */
-// static int mindgrove_wdt_probe(struct udevice *dev)
-// {
-//     struct mindgrove_wdt_priv *priv = dev_get_priv(dev);
-//     struct resource res;
-//     int ret;
-
-//     /* Get base address from device tree */
-//     ret = dev_read_resource_byname(dev, "reg", &res);
-//     if (ret)
-//         return ret;
-
-//     priv->base = devm_ioremap(dev, res.start, resource_size(&res));
-//     if (!priv->base)
-//         return -ENOMEM;
-
-//     /* Get optional clock */
-//     ret = clk_get_by_name(dev, "wdt_clk", &priv->clk);
-//     if (ret == -ENOENT) {
-//         debug("No wdt_clk, using default rate\n");
-//         ret = 0;
-//     } else if (ret) {
-//         printf("WDT: Failed to get clock (%d)\n", ret);
-//         return ret;
-//     }
-
-//     /* Leave disabled initially */
-//     mindgrove_wdt_disable(priv);
-//     return 0;
-// }
-
 static int mindgrove_wdt_probe(struct udevice *dev)
 {
     struct mindgrove_wdt_priv *priv = dev_get_priv(dev);
-    // int ret;
-
-    // priv->base = (void __iomem *)WD_CYCLES_REG_ADDR;
-    // priv->control = (void __iomem *)CONTROL_REG_ADDR;
-    // priv->wd_cycles = (void __iomem *)WD_CYCLES_REG_ADDR;
-    // priv->reset_cycles = (void __iomem *)RESET_CYCLES_REG_ADDR;
-    
-    /* NO ENABLE IN PROBE - prevents RISC-V timer trigger */
 
     fdt_addr_t addr;
     int ret;
