@@ -1,64 +1,3 @@
-# #if 
-
-# config 
-# 	bool "Mindgrove secure_iot board "
-
-# config SYS_BOARD
-# 	default "secure_iot"
-
-# config SYS_VENDOR
-# 	default "mindgrove"
-
-# config SYS_CPU
-# 	default "generic"
-
-# config SYS_CONFIG_NAME
-# 	default "secure_iot"
-
-# config SYS_TEXT_BASE
-# 	default 0x80200000 if SPL
-# 	default 0x80000000 if !RISCV_SMODE
-# 	default 0x80200000 if RISCV_SMODE
-
-# config SPL_TEXT_BASE
-# 	default 0x08000000
-
-# config SPL_OPENSBI_LOAD_ADDR
-# 	default 0x80000000
-
-# config SYS_TEXT_BASE
-# 	default 0x08000000
-
-# config SYS_LOAD_ADDR
-# 	default 0x80000000
-
-# config CFG_SYS_INIT_RAM_ADDR           
-# 	default 0x80000000 
-# config CFG_SYS_INIT_RAM_SIZE           
-# 	default 0x00010000 
-
-# config BOARD_SPECIFIC_OPTIONS # dummy
-# 	def_bool y
-# 	select GENERIC_RISCV
-# 	select RISCV_MMODE
-# 	select RISCV_SMODE
-# 	select RAM
-#     imply MINDGROVE_SERIAL
-# 	imply SPL
-# 	imply SPL_RISCV_MMODE
-# 	imply SPL_OPENSBI
-# 	imply SPL_LOAD_FIT
-# endif
-
-#idhu na thappa potu vachadhu ->
-# menuconfig TARGET_SECURE_IOT
-#     bool "mindgrove_secure_iot Board"
-#     depends on ARCH_RISCV
-#     select SYS_BOARD
-#     select SYS_VENDOR
-#     select SYS_CONFIG_NAME
-#     help
-#       Choose this to enable support for the Mindgrove secure_iot board.
 
 if TARGET_SECURE_IOT
     
@@ -66,6 +5,7 @@ config CPU_RISCV64_FLAGS
     string
     default "-march=rv64imafdc_zicsr_zifencei -mabi=lp64d"
 
+CONFIG_RELOCATABLE=n
 
 config SYS_BOARD
     string
@@ -114,6 +54,10 @@ config BOARD_SPECIFIC_OPTIONS
     select RISCV_SMODE
     select RAM
     imply MINDGROVE_SERIAL
+    imply SECURE_IOT_SERIAL
+    imply SECURE_IOT_WDT
+    imply SECURE_IOT_SPI
+    imply SHAKTI_SPI
     imply SUPPORT_SPL
     imply SPL_RISCV_MMODE
     imply SPL_OPENSBI
@@ -123,7 +67,13 @@ config SPL_TIMER
     bool "Enable timer in SPL"
     default n
     
+config SPL_HAS_BSS_SECTION
+    bool "Setting off the bss section in spl"
+    default n
 
+config CONFIG_HAVE_INIT_STACK
+    bool "setting the initial stack setup"
+    default y
     
 
 endif

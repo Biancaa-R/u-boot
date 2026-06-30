@@ -447,6 +447,25 @@ config DEBUG_UART_SCIF
 	  will need to provide parameters to make this work. The driver will
 	  be available until the real driver-model serial is running.
 
+config DEBUG_UART_SHAKTI
+	bool "Shakti UART"
+	depends on SHAKTI_SERIAL
+	help
+	  Select this to enable a debug UART using the serial_shakti driver. You
+	  will need to provide parameters to make this work. The driver will
+	  be available until the real driver-model serial is running.
+	
+	
+config DEBUG_SECURE_IOT_SERIAL
+	bool "SecureIoT seial"
+	depends on SECURE_IOT_SERIAL
+	depends on DEBUG_UART
+	depends on DM_SERIAL
+	help
+	  Select this to enable a debug UART using the serial_mindgrove driver. You
+	  will need to provide parameters to make this work. The driver will
+	  be available until the real driver-model serial is running.
+		
 config DEBUG_UART_SIFIVE
 	bool "SiFive UART"
 	depends on SIFIVE_SERIAL
@@ -808,6 +827,18 @@ config SYS_NS16550
 	  be used. It can be a constant or a function to get clock, eg,
 	  get_serial_clock().
 
+config SHAKTI_SERIAL
+	bool "Shakti UART support"
+	depends on DM_SERIAL
+	help
+	  This driver supports the Shakti UART. If unsure say N.
+	
+config SECURE_IOT_SERIAL
+	bool "Mindgrove UART support"
+	depends on DM_SERIAL
+	help
+	  This driver supports the Mindgrove UART. If unsure say N.
+	
 config NS16550_DYNAMIC
 	bool "Allow NS16550 to be configured at runtime"
 	depends on SYS_NS16550
